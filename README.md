@@ -7,6 +7,9 @@
 
 # Grammata — a Typst editor in Rust + egui
 
+⚠️ This is a fork in which the entire app UI has been automatically translated, and the default language has been set to English by Claude.
+ The original repository is: https://github.com/lfreyes97/grammata
+
 **English** · [Español](README.es.md) · [Website](https://lfreyes97.github.io/grammata/)
 
 Grammata is a native desktop editor for [Typst](https://typst.app), written in Rust with
