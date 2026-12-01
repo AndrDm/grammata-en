@@ -172,7 +172,7 @@ fn run(job: &Job) -> Output {
                 file: None,
                 line: None,
                 col: None,
-                message: "error interno del compilador (panic)".to_string(),
+                message: "internal compiler error (panic)".to_string(),
                 hints: Vec::new(),
             }];
             Output {
@@ -188,5 +188,5 @@ fn run(job: &Job) -> Output {
 
 /// Versión del compilador embebido (fijada en Cargo.toml, sin deriva CLI).
 pub fn typst_version() -> Option<String> {
-    Some("typst 0.15.1 (embebido)".to_string())
+    Some("typst 0.15.1 (embedded)".to_string())
 }

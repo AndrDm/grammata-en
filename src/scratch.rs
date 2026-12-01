@@ -110,7 +110,7 @@ impl Worker {
                     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         crate::engine::render_preview(&job.src, &job.root, SCALE)
                     }))
-                    .unwrap_or_else(|_| Err("error interno del compilador (panic)".into()));
+                    .unwrap_or_else(|_| Err("internal compiler error (panic)".into()));
                     if tx_out
                         .send(Done {
                             key: job.key,
@@ -220,7 +220,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
     let pal = theme::palette(ui.ctx());
     widgets::toolbar_frame(&pal).show(ui, |ui| {
         ui.horizontal(|ui| {
-            widgets::section_label(ui, &pal, "Borrador");
+            widgets::section_label(ui, &pal, "Scratchpad");
         });
     });
     egui::ScrollArea::vertical()
@@ -250,16 +250,16 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     let root = st.compile_root();
                     let s = &mut st.scratch;
                     ui.horizontal(|ui| {
-                        ui.checkbox(&mut s.equation, "Como ecuación")
-                            .on_hover_text("La vista previa y la inserción envuelven en $…$");
+                        ui.checkbox(&mut s.equation, "As equation")
+                            .on_hover_text("Preview and insertion wrap it in $…$");
                         if s.equation {
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    ui.selectable_value(&mut s.block, true, "Bloque")
-                                        .on_hover_text("$ x $: centrada, en su propia línea");
-                                    ui.selectable_value(&mut s.block, false, "En línea")
-                                        .on_hover_text("$x$: dentro del párrafo");
+                                    ui.selectable_value(&mut s.block, true, "Block")
+                                        .on_hover_text("$ x $: centered, on its own line");
+                                    ui.selectable_value(&mut s.block, false, "Inline")
+                                        .on_hover_text("$x$: inside the paragraph");
                                 },
                             );
                         }
@@ -282,7 +282,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                                 ui.horizontal(|ui| {
                                     ui.label(
                                         RichText::new(format!(
-                                            "{}  Editando una ecuación de «{name}»",
+                                            "{}  Editing an equation in “{name}”",
                                             icon::PENCIL_SIMPLE
                                         ))
                                         .small()
@@ -294,7 +294,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                                             stop = ui
                                                 .small_button(icon::X)
                                                 .on_hover_text(
-                                                    "Dejar de editar: Insertar volverá a añadir en el cursor",
+                                                    "Stop editing: Insert will add at the cursor again",
                                                 )
                                                 .clicked();
                                         },
@@ -306,8 +306,8 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                         }
                     } else if let Some(eq) = &at
                         && ui
-                            .button(format!("{}  Editar la ecuación del cursor", icon::PENCIL_SIMPLE))
-                            .on_hover_text("La carga en el borrador; Insertar la reemplaza")
+                            .button(format!("{}  Edit the equation at the cursor", icon::PENCIL_SIMPLE))
+                            .on_hover_text("Loads it into the scratchpad; Insert replaces it")
                             .clicked()
                     {
                         let d = st.docs.cur();
@@ -345,7 +345,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     let eq = s.equation;
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 4.0;
-                        ui.menu_button(format!("{}  Añadir snippet", icon::BRACKETS_CURLY), |ui| {
+                        ui.menu_button(format!("{}  Add snippet", icon::BRACKETS_CURLY), |ui| {
                             for g in crate::snippets::BUILTIN {
                                 // En modo ecuación, solo lo que el parser ve
                                 // como ecuación (o código que acaba en una).
@@ -394,7 +394,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     }
                     if s.text.trim().is_empty() {
                         ui.label(
-                            RichText::new("Escribe una ecuación o un fragmento para verlo aquí.")
+                            RichText::new("Type an equation or a fragment to see it here.")
                                 .small()
                                 .color(pal.text_faint),
                         );
@@ -462,9 +462,9 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     ui.horizontal(|ui| {
                         let can = insert_source(&s.text, s.equation, s.block).is_some();
                         let label = if s.editing.is_some() {
-                            "Reemplazar en el documento"
+                            "Replace in document"
                         } else {
-                            "Insertar en el documento"
+                            "Insert into document"
                         };
                         ui.add_enabled_ui(can, |ui| {
                             let go = widgets::accent_button(
@@ -473,9 +473,9 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                                 &format!("{}  {label}", icon::ARROW_BEND_DOWN_RIGHT),
                             )
                             .on_hover_text(if s.editing.is_some() {
-                                "Sustituye la ecuación que se está editando"
+                                "Replaces the equation being edited"
                             } else {
-                                "Inserta en el cursor del editor"
+                                "Inserts at the editor cursor"
                             })
                             .clicked();
                             if go && let Some(body) = insert_source(&s.text, s.equation, s.block)
@@ -492,8 +492,8 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                             }
                         });
                         if ui
-                            .small_button("Limpiar")
-                            .on_hover_text("Vacía el borrador")
+                            .small_button("Clear")
+                            .on_hover_text("Empties the scratchpad")
                             .clicked()
                         {
                             s.text.clear();

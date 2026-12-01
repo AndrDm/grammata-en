@@ -163,7 +163,7 @@ fn call(name: &str, c: ast::Closure) -> String {
         s += &format!("({})", args.join(", "));
     }
     if trailing_body {
-        s += "[${sel:texto}]";
+        s += "[${sel:text}]";
     }
     s
 }
@@ -255,30 +255,30 @@ pub fn preamble(s: &LibSnippet, lib: &Path, doc_root: &Path, doc_text: &str) -> 
 
 /// Plantilla con ejemplos para una biblioteca nueva.
 pub fn starter() -> &'static str {
-    "// Biblioteca de snippets. Cada `#let` público aparece en el panel de
-// snippets; los comentarios `///` de encima dan el nombre y, con
-// «Grupo: X», el grupo. Los que empiezan por `_` no aparecen.
+    "// Snippet library. Each public `#let` shows up in the snippets
+// panel; the `///` comments above it give its name and, with
+// «Group: X», its group. Names starting with `_` are hidden.
 //
-// Sin parámetros se copia su valor. Con parámetros se inserta la llamada,
-// y el editor añade el `#import` (o copia la definición si este archivo
-// no está en la carpeta del documento).
+// Without parameters its value is copied. With parameters the call is
+// inserted, and the editor adds the `#import` (or copies the definition
+// if this file is not in the document's folder).
 
-/// Ley de Ohm. Grupo: Física
+/// Ohm's law. Group: Physics
 #let ohm = $ V = I R $
 
-/// Firma de una carta. Grupo: Cartas
-#let firma = [Atentamente,
+/// Letter signature. Group: Letters
+#let signature = [Sincerely,
 
-Nombre Apellido]
+First Last]
 
-/// Caja de aviso con título. Grupo: Bloques
-#let aviso(titulo: \"Aviso\", color: orange, body) = block(
+/// Notice box with title. Group: Blocks
+#let notice(title: \"Notice\", color: orange, body) = block(
   width: 100%,
   inset: 10pt,
   radius: 4pt,
   stroke: (left: 3pt + color),
   fill: color.lighten(90%),
-)[*#titulo.* #body]
+)[*#title.* #body]
 "
 }
 
@@ -373,22 +373,22 @@ mod tests {
         assert_eq!(
             names,
             [
-                "Ley de Ohm",
-                "Firma de una carta",
-                "Caja de aviso con título"
+                "Ohm's law",
+                "Letter signature",
+                "Notice box with title"
             ]
         );
-        assert_eq!(items[0].group.as_deref(), Some("Física"));
+        assert_eq!(items[0].group.as_deref(), Some("Physics"));
         assert_eq!(items[0].body, Body::Text("$ V = I R $".into()));
         assert_eq!(
             items[1].body,
-            Body::Text("Atentamente,\n\nNombre Apellido".into())
+            Body::Text("Sincerely,\n\nFirst Last".into())
         );
         assert_eq!(
             items[2].body,
-            Body::Call("#aviso(titulo: ${\"Aviso\"}, color: ${orange})[${sel:texto}]".into())
+            Body::Call("#notice(title: ${\"Notice\"}, color: ${orange})[${sel:text}]".into())
         );
-        assert!(items[2].def.starts_with("#let aviso(") && items[2].def.ends_with("#body]"));
+        assert!(items[2].def.starts_with("#let notice(") && items[2].def.ends_with("#body]"));
     }
 
     #[test]
@@ -407,7 +407,7 @@ mod tests {
                 ("b", "#table(columns: 2)[x][y]"),
                 ("f", "#f(${x}, ${y})"),
                 ("g", "#g()"),
-                ("h", "#h[${sel:texto}]"),
+                ("h", "#h[${sel:text}]"),
             ]
         );
         // Sin `///`, el nombre es el identificador.
@@ -436,13 +436,13 @@ mod tests {
             Some("#import \"snippets.typ\": *\n")
         );
         assert_eq!(
-            preamble(aviso, &lib, root, "#import \"snippets.typ\": aviso\n"),
+            preamble(aviso, &lib, root, "#import \"snippets.typ\": notice\n"),
             None
         );
         // Fuera de la raíz (global): se copia la definición, una vez.
         let global = Path::new("/home/u/.config/grammata/snippets.typ");
         let p = preamble(aviso, global, root, "").unwrap();
-        assert!(p.starts_with("#let aviso("));
+        assert!(p.starts_with("#let notice("));
         assert_eq!(preamble(aviso, global, root, &p), None);
         // Texto: nada que añadir.
         assert_eq!(preamble(&items[0], &lib, root, ""), None);

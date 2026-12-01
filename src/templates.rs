@@ -57,27 +57,27 @@ impl Kind {
 
     pub fn name(self) -> &'static str {
         match self {
-            Kind::Article => "Artículo",
-            Kind::Report => "Informe",
-            Kind::Book => "Libro",
-            Kind::Notes => "Apuntes",
-            Kind::Slides => "Presentación",
+            Kind::Article => "Article",
+            Kind::Report => "Report",
+            Kind::Book => "Book",
+            Kind::Notes => "Notes",
+            Kind::Slides => "Presentation",
         }
     }
 
     pub fn desc(self) -> &'static str {
         match self {
-            Kind::Article => "Portada en la primera página; resumen e índice opcionales.",
+            Kind::Article => "Title on the first page; optional abstract and table of contents.",
             Kind::Report => {
-                "Informe o monografía: portada a página completa, resumen, índice y capítulos en página nueva."
+                "Report or monograph: full-page title page, abstract, table of contents and chapters on a new page."
             }
             Kind::Book => {
-                "Portada, índice en romanos, capítulos en página impar y márgenes a doble cara."
+                "Title page, roman-numbered contents, chapters on odd pages and two-sided margins."
             }
             Kind::Notes => {
-                "Apuntes u hoja de ejercicios: cajas de definición, teorema, ejemplo, ejercicio y solución."
+                "Notes or exercise sheet: definition, theorem, example, exercise and solution boxes."
             }
-            Kind::Slides => "Diapositivas 16:9: «=» abre una sección y «==» una diapositiva.",
+            Kind::Slides => "16:9 slides: “=” starts a section and “==” a slide.",
         }
     }
 
@@ -163,11 +163,11 @@ macro_rules! choice {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Lang {
-    #[default]
     Es,
+    #[default]
     En,
 }
-choice!(Lang { Es => "Español", En => "English" });
+choice!(Lang { En => "English", Es => "Español" });
 
 impl Lang {
     fn code(self) -> &'static str {
@@ -185,7 +185,7 @@ pub enum Paper {
     A5,
     Letter,
 }
-choice!(Paper { A4 => "A4", A5 => "A5", Letter => "Carta" });
+choice!(Paper { A4 => "A4", A5 => "A5", Letter => "Letter" });
 
 impl Paper {
     fn code(self) -> &'static str {
@@ -204,7 +204,7 @@ pub enum Margins {
     Normal,
     Amplio,
 }
-choice!(Margins { Estrecho => "Estrechos", Normal => "Normales", Amplio => "Amplios" });
+choice!(Margins { Estrecho => "Narrow", Normal => "Normal", Amplio => "Wide" });
 
 impl Margins {
     /// Margen en cm (en el libro, interior +0,5 y exterior −0,5).
@@ -224,7 +224,7 @@ pub enum DateMode {
     Custom,
     None,
 }
-choice!(DateMode { Today => "Hoy", Custom => "Personalizada", None => "Sin fecha" });
+choice!(DateMode { Today => "Today", Custom => "Custom", None => "No date" });
 
 /// Interlineado (el `leading` de typst; el espacio entre párrafos crece con él).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -234,7 +234,7 @@ pub enum Leading {
     OneHalf,
     Double,
 }
-choice!(Leading { Normal => "Normal", OneHalf => "1,5", Double => "Doble" });
+choice!(Leading { Normal => "Normal", OneHalf => "1.5", Double => "Double" });
 
 impl Leading {
     /// `(leading, spacing)` o `None` para dejar los de typst.
@@ -256,10 +256,10 @@ pub enum HeaderMode {
     Custom,
 }
 choice!(HeaderMode {
-    None => "Ninguno",
-    Title => "Título",
-    Chapter => "Capítulo actual",
-    Custom => "Texto propio",
+    None => "None",
+    Title => "Title",
+    Chapter => "Current chapter",
+    Custom => "Custom text",
 });
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -271,10 +271,10 @@ pub enum PageNum {
     Outside,
 }
 choice!(PageNum {
-    None => "Sin número",
-    Center => "Centro",
-    Right => "Derecha",
-    Outside => "Exterior",
+    None => "No number",
+    Center => "Center",
+    Right => "Right",
+    Outside => "Outside",
 });
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -284,7 +284,7 @@ pub enum PageFmt {
     OfTotal,
     Word,
 }
-choice!(PageFmt { Plain => "1", OfTotal => "1 / 12", Word => "Página 1" });
+choice!(PageFmt { Plain => "1", OfTotal => "1 / 12", Word => "Page 1" });
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum BibStyle {
@@ -296,10 +296,10 @@ pub enum BibStyle {
     Mla,
 }
 choice!(BibStyle {
-    None => "Sin bibliografía",
+    None => "No bibliography",
     Apa => "APA",
     Ieee => "IEEE",
-    Chicago => "Chicago (autor-fecha)",
+    Chicago => "Chicago (author-date)",
     Mla => "MLA",
 });
 
@@ -351,15 +351,15 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             kind: Kind::Article,
-            title: "Título".to_string(),
+            title: "Title".to_string(),
             subtitle: String::new(),
-            author: "Autor".to_string(),
+            author: "Author".to_string(),
             institution: String::new(),
             course: String::new(),
             date: DateMode::Today,
             custom_date: String::new(),
             abstract_text: String::new(),
-            lang: Lang::Es,
+            lang: Lang::En,
             paper: Paper::A4,
             margins: Margins::Normal,
             columns: 1,
@@ -424,8 +424,8 @@ impl Options {
             .collect();
         if !taken.is_empty() {
             return Err(format!(
-                "Ya existe {} en {}",
-                taken.join(" y "),
+                "{} already exists in {}",
+                taken.join(" and "),
                 dir.display()
             ));
         }
@@ -441,7 +441,7 @@ impl Options {
                 for w in written {
                     let _ = std::fs::remove_file(w);
                 }
-                return Err(format!("No se pudo escribir {}: {e}", p.display()));
+                return Err(format!("Could not write {}: {e}", p.display()));
             }
             written.push(p);
         }
@@ -478,7 +478,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
     let pal = theme::palette(ui.ctx());
     widgets::toolbar_frame(&pal).show(ui, |ui| {
         ui.horizontal(|ui| {
-            widgets::section_label(ui, &pal, "Plantillas");
+            widgets::section_label(ui, &pal, "Templates");
         });
     });
     egui::ScrollArea::vertical()
@@ -503,7 +503,7 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
         pal,
         RichText::new(format!("{}  {}", kind.icon(), kind.name())).small(),
         160.0,
-        "Tipo de plantilla",
+        "Template type",
         |ui| {
             ui.set_min_width(220.0);
             for k in Kind::ALL {
@@ -541,7 +541,7 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
             .on_hover_text(dir.display().to_string());
             unlink = ui
                 .small_button(icon::X)
-                .on_hover_text("Desvincular: Crear preguntará la carpeta")
+                .on_hover_text("Unlink: Create will ask for the folder")
                 .clicked();
         });
     }
@@ -556,50 +556,50 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
 
     // Datos.
     ui.separator();
-    widgets::section_label(ui, pal, "Datos");
-    field(ui, pal, "Título", &mut f.title, "Título del trabajo");
+    widgets::section_label(ui, pal, "Details");
+    field(ui, pal, "Title", &mut f.title, "Title of the work");
     if has(Field::Subtitle) {
         field(
             ui,
             pal,
-            "Subtítulo",
+            "Subtitle",
             &mut f.subtitle,
-            "Vacío = sin subtítulo",
+            "Empty = no subtitle",
         );
     }
     if has(Field::Course) {
-        field(ui, pal, "Asignatura", &mut f.course, "Cálculo I, tema 3…");
+        field(ui, pal, "Course", &mut f.course, "Calculus I, unit 3…");
     }
     let who = if kind == Kind::Notes {
-        "Profesor"
+        "Teacher"
     } else {
-        "Autor"
+        "Author"
     };
-    field(ui, pal, who, &mut f.author, "Nombre");
+    field(ui, pal, who, &mut f.author, "Name");
     if has(Field::Institution) {
         let hint = if kind == Kind::Book {
-            "Editorial o institución"
+            "Publisher or institution"
         } else {
-            "Universidad, colegio, iglesia…"
+            "University, school, church…"
         };
-        field(ui, pal, "Institución", &mut f.institution, hint);
+        field(ui, pal, "Institution", &mut f.institution, hint);
     }
     ui.columns(2, |c| {
-        pick(&mut c[0], pal, "Fecha", &mut f.date);
-        pick(&mut c[1], pal, "Idioma", &mut f.lang);
+        pick(&mut c[0], pal, "Date", &mut f.date);
+        pick(&mut c[1], pal, "Language", &mut f.lang);
     });
     if f.date == DateMode::Custom {
         ui.add(
             egui::TextEdit::singleline(&mut f.custom_date)
-                .hint_text("9 de octubre de 2026")
+                .hint_text("October 9, 2026")
                 .desired_width(f32::INFINITY),
         );
     }
     if has(Field::Abstract) {
-        ui.label(RichText::new("Resumen").small().color(pal.text_dim));
+        ui.label(RichText::new("Abstract").small().color(pal.text_dim));
         ui.add(
             egui::TextEdit::multiline(&mut f.abstract_text)
-                .hint_text("Vacío = sin resumen")
+                .hint_text("Empty = no abstract")
                 .desired_rows(3)
                 .desired_width(f32::INFINITY),
         );
@@ -608,15 +608,15 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
     // Página.
     if has(Field::Page) || has(Field::Columns) {
         ui.separator();
-        widgets::section_label(ui, pal, "Página");
+        widgets::section_label(ui, pal, "Page");
         if has(Field::Page) {
             ui.columns(2, |c| {
-                pick(&mut c[0], pal, "Papel", &mut f.paper);
-                pick(&mut c[1], pal, "Márgenes", &mut f.margins);
+                pick(&mut c[0], pal, "Paper", &mut f.paper);
+                pick(&mut c[1], pal, "Margins", &mut f.margins);
             });
         }
         if has(Field::Columns) {
-            ui.label(RichText::new("Columnas").small().color(pal.text_dim));
+            ui.label(RichText::new("Columns").small().color(pal.text_dim));
             ui.horizontal(|ui| {
                 for n in [1u8, 2] {
                     ui.selectable_value(&mut f.columns, n, n.to_string());
@@ -627,12 +627,12 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
 
     // Texto.
     ui.separator();
-    widgets::section_label(ui, pal, "Texto");
-    ui.label(RichText::new("Fuente").small().color(pal.text_dim));
+    widgets::section_label(ui, pal, "Text");
+    ui.label(RichText::new("Font").small().color(pal.text_dim));
     font_combo(ui, pal, fonts, font_filter, &mut f.font);
     ui.columns(2, |c| {
         let size = format!("{} pt", fmt_pt(f.font_size));
-        combo_row(&mut c[0], pal, "Tamaño", &size, 110.0, |ui| {
+        combo_row(&mut c[0], pal, "Size", &size, 110.0, |ui| {
             for &s in kind.font_sizes() {
                 if ui
                     .selectable_label(f.font_size == s, format!("{} pt", fmt_pt(s)))
@@ -643,66 +643,66 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
                 }
             }
         });
-        pick(&mut c[1], pal, "Interlineado", &mut f.leading);
+        pick(&mut c[1], pal, "Line spacing", &mut f.leading);
     });
     if has(Field::Justify) || has(Field::Numbering) {
         ui.columns(2, |c| {
             if has(Field::Justify) {
-                c[0].checkbox(&mut f.justify, "Justificar");
+                c[0].checkbox(&mut f.justify, "Justify");
             }
             if has(Field::Numbering) {
-                c[1].checkbox(&mut f.numbering, "Numerar apartados");
+                c[1].checkbox(&mut f.numbering, "Number sections");
             }
         });
     }
 
     // Encabezado y pie.
     ui.separator();
-    widgets::section_label(ui, pal, "Encabezado y pie");
+    widgets::section_label(ui, pal, "Header and footer");
     if has(Field::Header) {
         let modes: Vec<HeaderMode> = HeaderMode::ALL
             .iter()
             .copied()
             .filter(|m| *m != HeaderMode::Chapter || has(Field::Chapter))
             .collect();
-        ui.label(RichText::new("Encabezado").small().color(pal.text_dim));
-        pick_from(ui, pal, "Encabezado", &mut f.header, &modes);
+        ui.label(RichText::new("Heading").small().color(pal.text_dim));
+        pick_from(ui, pal, "Heading", &mut f.header, &modes);
         if f.header == HeaderMode::Custom {
             ui.add(
                 egui::TextEdit::singleline(&mut f.header_text)
-                    .hint_text("Texto del encabezado")
+                    .hint_text("Header text")
                     .desired_width(f32::INFINITY),
             );
         }
     }
     ui.columns(2, |c| {
-        pick(&mut c[0], pal, "Nº de página", &mut f.page_num);
+        pick(&mut c[0], pal, "Page number", &mut f.page_num);
         if f.page_num != PageNum::None {
-            pick(&mut c[1], pal, "Formato", &mut f.page_fmt);
+            pick(&mut c[1], pal, "Format", &mut f.page_fmt);
         }
     });
 
     // Estructura.
     ui.separator();
-    widgets::section_label(ui, pal, "Estructura");
+    widgets::section_label(ui, pal, "Structure");
     if has(Field::Toc) {
         let label = if kind == Kind::Slides {
-            "Diapositiva de contenido"
+            "Content slide"
         } else {
-            "Índice"
+            "Table of contents"
         };
         ui.checkbox(&mut f.toc, label);
     }
     if has(Field::Solutions) {
-        ui.checkbox(&mut f.solutions, "Mostrar soluciones")
-            .on_hover_text("Se puede cambiar luego en main.typ (soluciones: true/false)");
+        ui.checkbox(&mut f.solutions, "Show solutions")
+            .on_hover_text("Can be changed later in main.typ (soluciones: true/false)");
     }
     if has(Field::Bib) {
-        ui.label(RichText::new("Bibliografía").small().color(pal.text_dim));
+        ui.label(RichText::new("Bibliography").small().color(pal.text_dim));
         pick_from(
             ui,
             pal,
-            "Estilo de citas; crea refs.bib con una entrada de ejemplo",
+            "Citation style; creates refs.bib with a sample entry",
             &mut f.bib,
             BibStyle::ALL,
         );
@@ -710,11 +710,11 @@ fn form(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
 
     ui.separator();
     let files = f.files().join(", ");
-    if widgets::accent_button(ui, pal, &format!("{}  Crear documento", icon::FILE_PLUS))
+    if widgets::accent_button(ui, pal, &format!("{}  Create document", icon::FILE_PLUS))
         .on_hover_text(if linked {
-            format!("Crea {files} en el proyecto y abre {MAIN_FILE}")
+            format!("Creates {files} in the project and opens {MAIN_FILE}")
         } else {
-            format!("Elige una carpeta: crea {files} y abre {MAIN_FILE}")
+            format!("Choose a folder: creates {files} and opens {MAIN_FILE}")
         })
         .clicked()
     {
@@ -733,7 +733,7 @@ fn font_combo(
     font: &mut String,
 ) {
     let shown = if font.is_empty() {
-        "Predeterminada (Libertinus Serif)"
+        "Default (Libertinus Serif)"
     } else {
         font.as_str()
     };
@@ -742,23 +742,23 @@ fn font_combo(
         pal,
         RichText::new(format!("{}  {shown}", icon::TEXT_AA)).small(),
         200.0,
-        "Familia de fuente",
+        "Font family",
         |ui| {
             ui.set_min_width(240.0);
             let Some(fonts) = fonts else {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(RichText::new("Cargando fuentes…").small());
+                    ui.label(RichText::new("Loading fonts…").small());
                 });
                 return;
             };
             ui.add(
                 egui::TextEdit::singleline(filter)
-                    .hint_text("Filtrar…")
+                    .hint_text("Filter…")
                     .desired_width(f32::INFINITY),
             );
             if ui
-                .selectable_label(font.is_empty(), "Predeterminada (Libertinus Serif)")
+                .selectable_label(font.is_empty(), "Default (Libertinus Serif)")
                 .clicked()
             {
                 font.clear();

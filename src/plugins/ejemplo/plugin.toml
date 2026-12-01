@@ -1,9 +1,9 @@
 # Plugin de ejemplo de Grammata. Copia esta carpeta para hacer el tuyo;
 # el formato completo está en docs/plugins.md.
 id = "ejemplo"
-name = "Tarjetas (ejemplo)"
+name = "Cards (example)"
 version = "0.1.0"
-description = "Un paquete typst con su formulario, snippets y un tema."
+description = "A typst package with its form, snippets and a theme."
 authors = ["Grammata"]
 license = "MIT"
 # needs_key = true   # plugin de pago: el panel pide la clave de licencia
@@ -19,9 +19,9 @@ path = "."
 
 [[template]]
 id = "tarjeta"
-name = "Tarjeta de cita"
-group = "Redes"
-description = "Una frase sobre fondo de color, con autor."
+name = "Quote card"
+group = "Social media"
+description = "A quote on a colored background, with author."
 body = """
 #import "{{package}}": tarjeta
 
@@ -37,38 +37,38 @@ body = """
 
 [[template.field]]
 key = "texto"
-label = "Texto"
+label = "Text"
 type = "content"
 multiline = true
-default = "Todo es gracia."
+default = "All is grace."
 
 [[template.field]]
 key = "autor"
-label = "Autor"
+label = "Author"
 type = "content"
 optional = true
-hint = "Opcional"
+hint = "Optional"
 
 [[template.field]]
 key = "fondo"
-label = "Fondo"
+label = "Background"
 type = "color"
 default = "#1d4ed8"
 
 [[template.field]]
 key = "formato"
-label = "Formato"
+label = "Format"
 type = "choice"
 default = "(1080, 1350)"
 options = [
-  { value = "(1080, 1350)", label = "Retrato 4:5" },
-  { value = "(1080, 1080)", label = "Cuadrado" },
-  { value = "(1080, 1920)", label = "Historia 9:16" },
+  { value = "(1080, 1350)", label = "Portrait 4:5" },
+  { value = "(1080, 1080)", label = "Square" },
+  { value = "(1080, 1920)", label = "Story 9:16" },
 ]
 
 [[template.field]]
 key = "tamano"
-label = "Tamaño del texto"
+label = "Text size"
 type = "number"
 default = 72
 unit = "pt"
@@ -77,6 +77,6 @@ max = 200
 
 [[template.field]]
 key = "centrado"
-label = "Centrado"
+label = "Centered"
 type = "bool"
 default = false

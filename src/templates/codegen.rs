@@ -689,6 +689,7 @@ mod tests {
         let o = Options {
             title: "  ".into(),
             author: "".into(),
+            lang: Lang::Es,
             date: DateMode::None,
             ..Options::default()
         };

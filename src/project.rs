@@ -23,15 +23,15 @@ impl Kind {
     fn card(self) -> (&'static str, &'static str, &'static str) {
         use crate::templates::Kind as T;
         let desc = match self {
-            Kind::Empty => "Solo main.typ, para empezar desde cero.",
-            Kind::Template(T::Article) => "Portada, resumen e índice en la primera página.",
-            Kind::Template(T::Report) => "Portada a página completa y capítulos.",
-            Kind::Template(T::Book) => "Capítulos en página impar, doble cara.",
-            Kind::Template(T::Notes) => "Apuntes o ejercicios con cajas y soluciones.",
-            Kind::Template(T::Slides) => "Diapositivas 16:9.",
+            Kind::Empty => "Just main.typ, to start from scratch.",
+            Kind::Template(T::Article) => "Title, abstract and table of contents on the first page.",
+            Kind::Template(T::Report) => "Full-page title page and chapters.",
+            Kind::Template(T::Book) => "Chapters on odd pages, two-sided.",
+            Kind::Template(T::Notes) => "Notes or exercises with boxes and solutions.",
+            Kind::Template(T::Slides) => "16:9 slides.",
         };
         match self {
-            Kind::Empty => (icon::FILE, "Vacío", desc),
+            Kind::Empty => (icon::FILE, "Empty", desc),
             Kind::Template(k) => (k.icon(), k.name(), desc),
         }
     }
@@ -74,24 +74,24 @@ impl NewProject {
     pub fn create(&self) -> Result<PathBuf, String> {
         let name = self.name.trim();
         if name.is_empty() {
-            return Err("Escribe un nombre".into());
+            return Err("Enter a name".into());
         }
         if !crate::files::valid_name(name) {
-            return Err("Nombre no válido (sin / ni \\)".into());
+            return Err("Invalid name (no / or \\)".into());
         }
         if !self.parent.is_dir() {
-            return Err(format!("No existe la carpeta {}", self.parent.display()));
+            return Err(format!("The folder {} does not exist", self.parent.display()));
         }
         let dir = self.target();
         if dir.exists() {
-            return Err(format!("Ya existe {}", dir.display()));
+            return Err(format!("{} already exists", dir.display()));
         }
-        std::fs::create_dir(&dir).map_err(|e| format!("No se pudo crear la carpeta: {e}"))?;
+        std::fs::create_dir(&dir).map_err(|e| format!("Could not create the folder: {e}"))?;
         if self.kind == Kind::Empty {
             let main = dir.join(crate::templates::MAIN_FILE);
             if let Err(e) = std::fs::write(&main, "") {
                 let _ = std::fs::remove_dir(&dir);
-                return Err(format!("No se pudo crear {}: {e}", main.display()));
+                return Err(format!("Could not create {}: {e}", main.display()));
             }
         }
         Ok(dir)
@@ -119,15 +119,15 @@ fn dialog(
         ui,
         pal,
         icon::FOLDER_PLUS,
-        "Nuevo proyecto",
-        Some("Una carpeta propia para el documento y sus recursos."),
+        "New project",
+        Some("A dedicated folder for the document and its resources."),
     );
 
     // Nombre.
-    widgets::section_label(ui, pal, "Nombre");
+    widgets::section_label(ui, pal, "Name");
     let r = ui.add(
         egui::TextEdit::singleline(&mut np.name)
-            .hint_text("mi-articulo")
+            .hint_text("my-article")
             .margin(widgets::FIELD_MARGIN)
             .desired_width(f32::INFINITY),
     );
@@ -141,12 +141,12 @@ fn dialog(
     ui.add_space(8.0);
 
     // Ubicación: ruta en un campo de solo lectura + botón.
-    widgets::section_label(ui, pal, "Ubicación");
+    widgets::section_label(ui, pal, "Location");
     ui.horizontal(|ui| {
         let pick = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let pick =
-                widgets::secondary_button(ui, pal, &format!("{}  Cambiar…", icon::FOLDER_OPEN))
-                    .on_hover_text("Elegir la carpeta donde se crea el proyecto");
+                widgets::secondary_button(ui, pal, &format!("{}  Change…", icon::FOLDER_OPEN))
+                    .on_hover_text("Choose the folder where the project is created");
             egui::Frame::new()
                 .fill(pal.chrome)
                 .stroke(Stroke::new(1.0, pal.border))
@@ -182,7 +182,7 @@ fn dialog(
     ui.add_space(8.0);
 
     // Tipo: vacío o una de las plantillas, en tarjetas de dos en dos.
-    widgets::section_label(ui, pal, "Tipo");
+    widgets::section_label(ui, pal, "Type");
     let kinds: Vec<Kind> = std::iter::once(Kind::Empty)
         .chain(crate::templates::Kind::ALL.map(Kind::Template))
         .collect();
@@ -205,7 +205,7 @@ fn dialog(
     } else if !np.name.trim().is_empty() {
         ui.add(
             egui::Label::new(
-                RichText::new(format!("Se creará {}", np.target().display()))
+                RichText::new(format!("Will create {}", np.target().display()))
                     .small()
                     .color(pal.text_faint),
             )
@@ -218,7 +218,7 @@ fn dialog(
     let can = !np.name.trim().is_empty();
     widgets::modal_footer(ui, |ui| {
         let enter = can && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if widgets::primary_button(ui, pal, "Crear", can).clicked() || enter {
+        if widgets::primary_button(ui, pal, "Create", can).clicked() || enter {
             match np.create() {
                 Ok(dir) => {
                     actions.push(Action::OpenProject { dir, kind: np.kind });
@@ -227,7 +227,7 @@ fn dialog(
                 Err(e) => np.error = Some(e),
             }
         }
-        if widgets::secondary_button(ui, pal, "Cancelar").clicked()
+        if widgets::secondary_button(ui, pal, "Cancel").clicked()
             || ui.input(|i| i.key_pressed(egui::Key::Escape))
         {
             close = true;
@@ -337,7 +337,7 @@ mod tests {
             np(&d, "ya", Kind::Empty)
                 .create()
                 .unwrap_err()
-                .contains("Ya existe")
+                .contains("already exists")
         );
         assert_eq!(
             std::fs::read_to_string(d.join("ya").join("main.typ")).unwrap(),

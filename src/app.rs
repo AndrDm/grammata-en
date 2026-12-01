@@ -412,7 +412,7 @@ impl App {
         match session::save(&s) {
             Ok(()) => self.st.needs_persist = false,
             Err(e) => self.st.set_status(
-                format!("No se pudo guardar la sesión: {e}"),
+                format!("Could not save the session: {e}"),
                 StatusKind::Err,
             ),
         }
@@ -599,11 +599,11 @@ impl App {
             match rx.try_recv() {
                 Ok(Ok(p)) => {
                     st.export_rx = None;
-                    st.set_status(format!("Exportado {}", p.display()), StatusKind::Ok);
+                    st.set_status(format!("Exported {}", p.display()), StatusKind::Ok);
                 }
                 Ok(Err(e)) => {
                     st.export_rx = None;
-                    st.set_status(format!("Falló la exportación: {e}"), StatusKind::Err);
+                    st.set_status(format!("Export failed: {e}"), StatusKind::Err);
                 }
                 Err(TryRecvError::Disconnected) => st.export_rx = None,
                 Err(TryRecvError::Empty) => {}
@@ -614,7 +614,7 @@ impl App {
             return;
         }
         let key = st.main_key();
-        let doc = st.docs.get(key.doc).expect("doc principal");
+        let doc = st.docs.get(key.doc).expect("main doc");
         let go = if st.force_compile {
             st.force_compile = false;
             true
@@ -685,7 +685,7 @@ impl App {
                 }
                 Err(e) => self
                     .st
-                    .set_status(format!("No se pudo crear el plugin: {e}"), StatusKind::Err),
+                    .set_status(format!("Could not create the plugin: {e}"), StatusKind::Err),
             },
             Action::PluginAllow(id, on) => self.st.plugins.set_allowed(&id, on),
             Action::Import => self.import_dialog(),
@@ -714,7 +714,7 @@ impl App {
                 // Con proyecto vinculado escribe ahí; si no, pide carpeta.
                 let dir = self.st.template_dir.clone().or_else(|| {
                     let mut dlg = rfd::FileDialog::new()
-                        .set_title(format!("Carpeta del documento ({})", opts.kind.name()));
+                        .set_title(format!("Document folder ({})", opts.kind.name()));
                     let start = self.st.prefs.files_root.clone().or_else(|| {
                         self.st
                             .docs
@@ -736,7 +736,7 @@ impl App {
                             if self.open_path(main) {
                                 self.st.set_status(
                                     format!(
-                                        "Creados {} en {}",
+                                        "Created {} in {}",
                                         opts.files().join(", "),
                                         dir.display()
                                     ),
@@ -755,7 +755,7 @@ impl App {
             Action::Open => {
                 let mut dlg = rfd::FileDialog::new()
                     .add_filter("Typst", &["typ"])
-                    .add_filter("Todos", &["*"]);
+                    .add_filter("All", &["*"]);
                 if let Some(dir) = self.st.docs.cur().path.as_deref().and_then(Path::parent) {
                     dlg = dlg.set_directory(dir);
                 }
@@ -855,7 +855,7 @@ impl App {
                         self.st.preview.goto_position(page, y);
                     }
                     None => self.st.set_status(
-                        "Sin posición en el PDF: compila el documento primero",
+                        "No position in the PDF: compile the document first",
                         StatusKind::Info,
                     ),
                 }
@@ -939,7 +939,7 @@ impl App {
                         layout::focus_doc(&mut self.dock, cur);
                     }
                     None => self.st.set_status(
-                        "La imagen está fuera de la carpeta del proyecto: typst no puede leerla",
+                        "The image is outside the project folder: typst cannot read it",
                         StatusKind::Err,
                     ),
                 }
@@ -958,7 +958,7 @@ impl App {
                         .and_then(|_| std::fs::write(&path, crate::snippet_lib::starter()));
                     if let Err(e) = made {
                         self.st.set_status(
-                            format!("No se pudo crear {}: {e}", path.display()),
+                            format!("Could not create {}: {e}", path.display()),
                             StatusKind::Err,
                         );
                         return;
@@ -1001,7 +1001,7 @@ impl App {
                     let s = self.st.user_snippets.remove(i);
                     self.save_snippets();
                     self.st
-                        .set_status(format!("Snippet «{}» eliminado", s.name), StatusKind::Info);
+                        .set_status(format!("Snippet “{}” deleted", s.name), StatusKind::Info);
                 }
             }
         }
@@ -1174,9 +1174,9 @@ impl App {
             .and_then(|d| text::nearest_occurrence(&d.text, expect, start));
         let Some(start) = found else {
             let msg = if self.st.scratch.editing.take().is_some() {
-                "La ecuación ya no está en el documento: el borrador deja de editarla"
+                "The equation is no longer in the document: the scratchpad stops editing it"
             } else {
-                "El texto cambió mientras tanto: no se reemplazó"
+                "The text changed in the meantime: nothing was replaced"
             };
             self.st.set_status(msg, StatusKind::Info);
             return;
@@ -1214,7 +1214,7 @@ impl App {
     fn save_snippets(&mut self) {
         if let Err(e) = snippets::save_user(&self.st.user_snippets) {
             self.st.set_status(
-                format!("No se pudieron guardar los snippets: {e}"),
+                format!("Could not save the snippets: {e}"),
                 StatusKind::Err,
             );
         }
@@ -1236,7 +1236,7 @@ impl App {
         }
         self.save_snippets();
         self.st
-            .set_status(format!("Snippet «{name}» guardado"), StatusKind::Ok);
+            .set_status(format!("Snippet “{name}” saved"), StatusKind::Ok);
     }
 
     fn switch_to_id(&mut self, id: DocId) {
@@ -1287,7 +1287,7 @@ impl App {
         }
         if std::fs::metadata(&p).is_ok_and(|m| m.len() > MAX_OPEN_BYTES) {
             self.st.set_status(
-                format!("{} es demasiado grande (> 5 MB)", p.display()),
+                format!("{} is too large (> 5 MB)", p.display()),
                 StatusKind::Err,
             );
             return false;
@@ -1296,7 +1296,7 @@ impl App {
             Ok(t) => t,
             Err(e) => {
                 self.st.set_status(
-                    format!("No se pudo abrir {}: {e}", p.display()),
+                    format!("Could not open {}: {e}", p.display()),
                     StatusKind::Err,
                 );
                 return false;
@@ -1320,7 +1320,7 @@ impl App {
             self.switch_to_id(id);
         }
         self.st
-            .set_status(format!("Abierto {}", p.display()), StatusKind::Info);
+            .set_status(format!("Opened {}", p.display()), StatusKind::Info);
         self.st.needs_persist = true;
         true
     }
@@ -1345,12 +1345,12 @@ impl App {
         match self.write_doc(id, &dest) {
             Ok(()) => {
                 self.st
-                    .set_status(format!("Guardado {}", dest.display()), StatusKind::Ok);
+                    .set_status(format!("Saved {}", dest.display()), StatusKind::Ok);
                 true
             }
             Err(e) => {
                 self.st
-                    .set_status(format!("No se pudo guardar: {e}"), StatusKind::Err);
+                    .set_status(format!("Could not save: {e}"), StatusKind::Err);
                 false
             }
         }
@@ -1401,7 +1401,7 @@ impl App {
             }
             if let Err(e) = self.write_doc(id, &path) {
                 self.st.set_status(
-                    format!("No se pudo autoguardar {}: {e}", path.display()),
+                    format!("Could not autosave {}: {e}", path.display()),
                     StatusKind::Err,
                 );
             }
@@ -1437,7 +1437,7 @@ impl App {
     fn export_with(&mut self, ctx: &egui::Context, fmt: &str, ppi: Option<u32>, pages: &[usize]) {
         if self.st.export_rx.is_some() {
             self.st
-                .set_status("Ya hay una exportación en curso", StatusKind::Info);
+                .set_status("An export is already in progress", StatusKind::Info);
             return;
         }
         let ext = if fmt == "pdfa" { "pdf" } else { fmt };
@@ -1447,7 +1447,7 @@ impl App {
             .as_deref()
             .and_then(Path::file_stem)
             .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "documento".into());
+            .unwrap_or_else(|| "document".into());
         let n_pages = if pages.is_empty() {
             self.st.preview.page_count()
         } else {
@@ -1500,10 +1500,10 @@ impl App {
             match std::fs::write(&dest, data.as_slice()) {
                 Ok(()) => self
                     .st
-                    .set_status(format!("Exportado {}", dest.display()), StatusKind::Ok),
+                    .set_status(format!("Exported {}", dest.display()), StatusKind::Ok),
                 Err(e) => self
                     .st
-                    .set_status(format!("No se pudo exportar: {e}"), StatusKind::Err),
+                    .set_status(format!("Could not export: {e}"), StatusKind::Err),
             }
             return;
         }
@@ -1529,11 +1529,11 @@ impl App {
         match spawned {
             Ok(_) => {
                 self.st.export_rx = Some(rx);
-                self.st.set_status("Exportando…", StatusKind::Info);
+                self.st.set_status("Exporting…", StatusKind::Info);
             }
             Err(e) => self
                 .st
-                .set_status(format!("Falló la exportación: {e}"), StatusKind::Err),
+                .set_status(format!("Export failed: {e}"), StatusKind::Err),
         }
     }
 
@@ -1549,7 +1549,7 @@ impl App {
         }
         if !any {
             self.st.set_status(
-                "Ningún plugin activo sabe importar: añade el de Pandoc en el panel Plugins",
+                "No active plugin can import: add the Pandoc one in the Plugins panel",
                 StatusKind::Err,
             );
             self.st.actions.push(Action::ShowPanel(Panel::Plugins));
@@ -1568,7 +1568,7 @@ impl App {
         let plugins = &self.st.plugins;
         let Some((plugin, tool)) = plugins.importer(&path) else {
             self.st.set_status(
-                format!("Ningún plugin activo importa {}", path.display()),
+                format!("No active plugin imports {}", path.display()),
                 StatusKind::Err,
             );
             return;
@@ -1579,14 +1579,14 @@ impl App {
         } else {
             std::fs::read_to_string(&path)
         };
-        let label = format!("Importar {}", tool.name);
+        let label = format!("Import {}", tool.name);
         match text {
             Ok(text) => {
                 let job = plugins.job(plugin.id(), Kind::Import, &tool.id, text, Some(path), None);
                 self.start_job(ctx, job, Then::NewDoc, label);
             }
             Err(e) => self.st.set_status(
-                format!("No se pudo leer {}: {e}", path.display()),
+                format!("Could not read {}: {e}", path.display()),
                 StatusKind::Err,
             ),
         }
@@ -1611,7 +1611,7 @@ impl App {
             let stem = doc_path
                 .as_deref()
                 .and_then(Path::file_stem)
-                .map_or("documento".into(), |s| s.to_string_lossy().into_owned());
+                .map_or("document".into(), |s| s.to_string_lossy().into_owned());
             let mut dlg = rfd::FileDialog::new()
                 .add_filter(&tool.name, &[&ext])
                 .set_file_name(format!("{stem}.{ext}"));
@@ -1634,7 +1634,7 @@ impl App {
             };
             let text = self.st.docs.cur().text.clone();
             let job = self.st.plugins.job(plugin, kind, id, text, doc_path, Some(out));
-            self.start_job(ctx, job, then, format!("Exportar {}", tool.name));
+            self.start_job(ctx, job, then, format!("Export {}", tool.name));
             return;
         }
         let selected = self.selected_text();
@@ -1668,7 +1668,7 @@ impl App {
         };
         if self.st.plugin_job.is_some() {
             self.st
-                .set_status("Hay otro plugin trabajando: espera a que termine", StatusKind::Err);
+                .set_status("Another plugin is running: wait for it to finish", StatusKind::Err);
             return;
         }
         let (tx, rx) = std::sync::mpsc::channel();
@@ -1694,7 +1694,7 @@ impl App {
         let result = match job.rx.try_recv() {
             Ok(r) => r,
             Err(TryRecvError::Empty) => return,
-            Err(TryRecvError::Disconnected) => Err("el programa se interrumpió".to_string()),
+            Err(TryRecvError::Disconnected) => Err("the program was interrupted".to_string()),
         };
         let PluginJob { then, label, .. } = st.plugin_job.take().expect("trabajo");
         let done = match result {
@@ -1704,7 +1704,7 @@ impl App {
                 return;
             }
         };
-        let mut status = done.message.unwrap_or_else(|| format!("{label}: hecho"));
+        let mut status = done.message.unwrap_or_else(|| format!("{label}: done"));
         match then {
             Then::NewDoc => st.actions.push(Action::NewDocWith(done.text)),
             Then::Replace { doc, start, expect } => st.actions.push(Action::ReplaceText {
@@ -1713,12 +1713,12 @@ impl App {
                 expect,
                 text: done.text,
             }),
-            Then::Wrote(path) => status = format!("Exportado {}", path.display()),
+            Then::Wrote(path) => status = format!("Exported {}", path.display()),
             Then::Write(path) => match std::fs::write(&path, done.text) {
-                Ok(()) => status = format!("Exportado {}", path.display()),
+                Ok(()) => status = format!("Exported {}", path.display()),
                 Err(e) => {
                     st.set_status(
-                        format!("No se pudo escribir {}: {e}", path.display()),
+                        format!("Could not write {}: {e}", path.display()),
                         StatusKind::Err,
                     );
                     return;
@@ -1982,7 +1982,7 @@ impl TabViewer for Viewer<'_> {
             };
             let path = d.path.clone();
             if ui
-                .button(format!("{}  Guardar", icon::FLOPPY_DISK))
+                .button(format!("{}  Save", icon::FLOPPY_DISK))
                 .clicked()
             {
                 self.st
@@ -1992,13 +1992,13 @@ impl TabViewer for Viewer<'_> {
                 ui.close();
             }
             if let Some(p) = path
-                && ui.button(format!("{}  Copiar ruta", icon::COPY)).clicked()
+                && ui.button(format!("{}  Copy path", icon::COPY)).clicked()
             {
                 ui.ctx().copy_text(p.display().to_string());
                 ui.close();
             }
             ui.separator();
-            if ui.button(format!("{}  Cerrar", icon::X)).clicked() {
+            if ui.button(format!("{}  Close", icon::X)).clicked() {
                 self.st.actions.push(Action::Close(id));
                 ui.close();
             }

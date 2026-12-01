@@ -197,13 +197,13 @@ pub fn delete_path(st: &mut State, path: &Path) {
             st.files.refresh();
             st.needs_persist = true;
             let msg = if n > 0 {
-                format!("Eliminado {} ({n} pestaña(s) sin archivo)", path.display())
+                format!("Deleted {} ({n} tab(s) without a file)", path.display())
             } else {
-                format!("Eliminado {}", path.display())
+                format!("Deleted {}", path.display())
             };
             st.set_status(msg, StatusKind::Info);
         }
-        Err(e) => st.set_status(format!("No se pudo eliminar: {e}"), StatusKind::Err),
+        Err(e) => st.set_status(format!("Could not delete: {e}"), StatusKind::Err),
     }
 }
 
@@ -256,7 +256,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
     if !root.is_dir() {
         empty_state(st, ui, &pal);
         st.set_status(
-            format!("La carpeta {} ya no existe", root.display()),
+            format!("The folder {} no longer exists", root.display()),
             StatusKind::Err,
         );
         return;
@@ -330,28 +330,28 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     .unwrap_or_else(|| root.display().to_string()),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Actualizar").clicked() {
+                if widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Refresh").clicked() {
                     st.files.refresh();
                 }
-                if widgets::icon_button(ui, icon::FOLDER_OPEN, "Abrir otra carpeta…").clicked() {
+                if widgets::icon_button(ui, icon::FOLDER_OPEN, "Open another folder…").clicked() {
                     pick_root(st);
                     return;
                 }
-                if widgets::icon_button(ui, icon::FILE_TEXT, "Usar la carpeta del documento actual")
+                if widgets::icon_button(ui, icon::FILE_TEXT, "Use the current document's folder")
                     .clicked()
                 {
                     use_doc_dir(st);
                     return;
                 }
-                if widgets::icon_button(ui, icon::FOLDER_PLUS, "Nueva carpeta").clicked() {
+                if widgets::icon_button(ui, icon::FOLDER_PLUS, "New folder").clicked() {
                     st.files.creating_dir = Some(true);
-                    st.files.new_name = "nueva-carpeta".to_string();
+                    st.files.new_name = "new-folder".to_string();
                     st.files.create_focus = true;
                     st.files.renaming = None;
                 }
-                if widgets::icon_button(ui, icon::FILE_PLUS, "Nuevo archivo").clicked() {
+                if widgets::icon_button(ui, icon::FILE_PLUS, "New file").clicked() {
                     st.files.creating_dir = Some(false);
-                    st.files.new_name = "nuevo-archivo.typ".to_string();
+                    st.files.new_name = "new-file.typ".to_string();
                     st.files.create_focus = true;
                     st.files.renaming = None;
                 }
@@ -365,7 +365,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
     }
 
     if let Some(e) = &st.files.scan_error {
-        ui.label(RichText::new(format!("No se pudo leer: {e}")).color(pal.err));
+        ui.label(RichText::new(format!("Could not read: {e}")).color(pal.err));
     }
     // Migas de pan de la selección (o la raíz): clic selecciona y despliega.
     breadcrumbs(st, ui, &pal, &root);
@@ -410,9 +410,9 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
         st.files.selected = Some(dir);
         st.files.creating_dir = Some(is_dir);
         st.files.new_name = if is_dir {
-            "nueva-carpeta".to_string()
+            "new-folder".to_string()
         } else {
-            "nuevo-archivo.typ".to_string()
+            "new-file.typ".to_string()
         };
         st.files.create_focus = true;
         st.files.renaming = None;
@@ -435,27 +435,27 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
 fn empty_state(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette) {
     widgets::toolbar_frame(pal).show(ui, |ui| {
         ui.horizontal(|ui| {
-            widgets::section_label(ui, pal, "Archivos");
+            widgets::section_label(ui, pal, "Files");
         });
     });
     egui::Frame::new().inner_margin(14).show(ui, |ui| {
-        ui.label(RichText::new("Sin carpeta todavía.").color(pal.text_dim));
+        ui.label(RichText::new("No folder yet.").color(pal.text_dim));
         ui.label(
             RichText::new(
-                "El gestor muestra el árbol de una carpeta para abrir y organizar tus `.typ`.",
+                "The file manager shows a folder tree to open and organize your `.typ` files.",
             )
             .small()
             .color(pal.text_faint),
         );
         ui.add_space(8.0);
-        if widgets::accent_button(ui, pal, &format!("{}  Abrir carpeta…", icon::FOLDER_OPEN))
+        if widgets::accent_button(ui, pal, &format!("{}  Open folder…", icon::FOLDER_OPEN))
             .clicked()
         {
             pick_root(st);
         }
         if ui
-            .button(format!("{}  Usar la del documento", icon::FILE_TEXT))
-            .on_hover_text("Fija la carpeta del documento actual")
+            .button(format!("{}  Use the document's", icon::FILE_TEXT))
+            .on_hover_text("Pins the current document's folder")
             .clicked()
         {
             use_doc_dir(st);
@@ -468,7 +468,7 @@ fn use_doc_dir(st: &mut State) {
     let dir = st.docs.cur().root_dir();
     if st.docs.cur().path.is_none() {
         st.set_status(
-            "Guarda el documento primero para usar su carpeta",
+            "Save the document first to use its folder",
             StatusKind::Info,
         );
         return;
@@ -639,7 +639,7 @@ fn row(
                 *open = Some(it.path.clone());
             } else {
                 st.set_status(
-                    "Solo se abren archivos de texto e imágenes",
+                    "Only text files and images can be opened",
                     StatusKind::Info,
                 );
             }
@@ -649,26 +649,26 @@ fn row(
             st.files.selected = Some(it.path.clone());
             ui.set_min_width(200.0);
             if it.is_dir {
-                if ui.button("Nuevo archivo aquí").clicked() {
+                if ui.button("New file here").clicked() {
                     *create_here = Some((false, it.path.clone()));
                     ui.close();
                 }
-                if ui.button("Nueva carpeta aquí").clicked() {
+                if ui.button("New folder here").clicked() {
                     *create_here = Some((true, it.path.clone()));
                     ui.close();
                 }
                 ui.separator();
             } else if (openable(&it.path) || crate::image_view::is_viewable(&it.path))
-                && ui.button("Abrir").clicked()
+                && ui.button("Open").clicked()
             {
                 *open = Some(it.path.clone());
                 ui.close();
             }
-            if ui.button("Renombrar  (F2)").clicked() {
+            if ui.button("Rename  (F2)").clicked() {
                 *start_rename = Some((it.path.clone(), it.name.clone()));
                 ui.close();
             }
-            if ui.button("Eliminar  (Supr)").clicked() {
+            if ui.button("Delete  (Del)").clicked() {
                 *ask_delete = Some(it.path.clone());
                 ui.close();
             }
@@ -714,9 +714,9 @@ fn create_row(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette, root: &Pa
             let r = ui.add(
                 egui::TextEdit::singleline(&mut st.files.new_name)
                     .hint_text(if is_dir {
-                        "nombre-carpeta"
+                        "folder-name"
                     } else {
-                        "nombre-archivo.typ"
+                        "file-name.typ"
                     })
                     .desired_width(220.0),
             );
@@ -725,7 +725,7 @@ fn create_row(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette, root: &Pa
                 st.files.create_focus = false;
             }
             let live = r.has_focus() || r.lost_focus();
-            let go = ui.small_button("Crear").clicked()
+            let go = ui.small_button("Create").clicked()
                 || (live && ui.input(|i| i.key_pressed(egui::Key::Enter)));
             if go {
                 commit_create(st, &parent);
@@ -746,12 +746,12 @@ fn commit_create(st: &mut State, parent: &Path) {
         name.push_str(".typ");
     }
     if !valid_name(&name) {
-        st.set_status("Nombre no válido", StatusKind::Err);
+        st.set_status("Invalid name", StatusKind::Err);
         return;
     }
     let dest = parent.join(&name);
     if dest.exists() {
-        st.set_status("Ya existe algo con ese nombre", StatusKind::Err);
+        st.set_status("Something with that name already exists", StatusKind::Err);
         return;
     }
     let r = if is_dir {
@@ -765,12 +765,12 @@ fn commit_create(st: &mut State, parent: &Path) {
             st.files.selected = Some(dest.clone());
             st.files.creating_dir = None;
             st.files.refresh();
-            st.set_status(format!("Creado {}", dest.display()), StatusKind::Ok);
+            st.set_status(format!("Created {}", dest.display()), StatusKind::Ok);
             if !is_dir && openable(&dest) {
                 st.actions.push(Action::OpenPath(dest));
             }
         }
-        Err(e) => st.set_status(format!("No se pudo crear: {e}"), StatusKind::Err),
+        Err(e) => st.set_status(format!("Could not create: {e}"), StatusKind::Err),
     }
 }
 
@@ -780,7 +780,7 @@ fn commit_rename(st: &mut State) {
     };
     let name = st.files.rename_text.trim().to_string();
     if !valid_name(&name) {
-        st.set_status("Nombre no válido", StatusKind::Err);
+        st.set_status("Invalid name", StatusKind::Err);
         return;
     }
     let Some(parent) = old.parent().map(Path::to_path_buf) else {
@@ -792,7 +792,7 @@ fn commit_rename(st: &mut State) {
         return;
     }
     if dest.exists() {
-        st.set_status("Ya existe algo con ese nombre", StatusKind::Err);
+        st.set_status("Something with that name already exists", StatusKind::Err);
         return;
     }
     match std::fs::rename(&old, &dest) {
@@ -807,14 +807,14 @@ fn commit_rename(st: &mut State) {
             st.needs_persist = true;
             st.set_status(
                 if n > 0 {
-                    format!("Renombrado ({n} pestaña(s) actualizada(s))")
+                    format!("Renamed ({n} tab(s) updated)")
                 } else {
-                    "Renombrado".to_string()
+                    "Renamed".to_string()
                 },
                 StatusKind::Ok,
             );
         }
-        Err(e) => st.set_status(format!("No se pudo renombrar: {e}"), StatusKind::Err),
+        Err(e) => st.set_status(format!("Could not rename: {e}"), StatusKind::Err),
     }
 }
 

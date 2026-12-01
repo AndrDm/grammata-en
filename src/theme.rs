@@ -157,14 +157,14 @@ pub fn parse_theme(src: &str) -> Result<(String, Palette), String> {
             .filter(|h| h.len() == 6)
             .and_then(|h| u32::from_str_radix(h, 16).ok())
             .map(hex)
-            .ok_or_else(|| format!("{key}: se esperaba un color \"#rrggbb\""))
+            .ok_or_else(|| format!("{key}: expected a color \"#rrggbb\""))
     }
     macro_rules! fill {
         ($table:expr, $target:expr, $($f:ident)*) => {
             for (k, v) in $table {
                 match k.as_str() {
                     $(stringify!($f) => $target.$f = color(k, v)?,)*
-                    _ => return Err(format!("color desconocido: {k}")),
+                    _ => return Err(format!("unknown color: {k}")),
                 }
             }
         };
@@ -173,14 +173,14 @@ pub fn parse_theme(src: &str) -> Result<(String, Palette), String> {
     let name = t
         .get("name")
         .and_then(|v| v.as_str())
-        .ok_or("falta `name`")?
+        .ok_or("missing `name`")?
         .to_string();
     let dark = t.get("dark").and_then(|v| v.as_bool()).unwrap_or(true);
     let mut p = if dark { DARK } else { LIGHT };
     let empty = toml::Table::new();
     let table = |key: &str| match t.get(key) {
         None => Ok(&empty),
-        Some(v) => v.as_table().ok_or(format!("`{key}` debe ser una tabla")),
+        Some(v) => v.as_table().ok_or(format!("`{key}` must be a table")),
     };
     fill!(table("colors")?, p,
         chrome surface surface_hover surface_active border border_strong text text_dim

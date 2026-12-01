@@ -41,44 +41,44 @@ const fn t(label: &'static str, insert: &'static str, name: &'static str) -> Sym
 }
 
 pub const STRUCTURES: Category = Category {
-    name: "Estructuras",
+    name: "Structures",
     items: &[
-        t("x²", "${sel:x}^(${n})", "superíndice  x^(n)"),
-        t("xᵢ", "${sel:x}_(${i})", "subíndice  x_(i)"),
-        t("a⁄b", "frac(${sel:a}, ${b})", "fracción  frac(a, b)"),
-        t("√x", "sqrt(${sel:x})", "raíz cuadrada  sqrt(x)"),
-        t("ⁿ√x", "root(${n}, ${sel:x})", "raíz n-ésima  root(n, x)"),
-        t("∑ⁿ", "sum_(${i=1})^n ", "sumatorio  sum_(i=1)^n"),
-        t("∫ᵇₐ", "integral_${a}^b ", "integral definida  integral_a^b"),
-        t("lim", "lim_(${x -> 0}) ", "límite  lim_(x -> 0)"),
-        t("|x|", "abs(${sel:x})", "valor absoluto  abs(x)"),
-        t("‖x‖", "norm(${sel:x})", "norma  norm(x)"),
-        t("⌊x⌋", "floor(${sel:x})", "parte entera  floor(x)"),
-        t("⌈x⌉", "ceil(${sel:x})", "techo  ceil(x)"),
-        t("x̂", "hat(${sel:x})", "sombrero  hat(x)"),
-        t("x̄", "overline(${sel:x})", "barra  overline(x)"),
+        t("x²", "${sel:x}^(${n})", "superscript  x^(n)"),
+        t("xᵢ", "${sel:x}_(${i})", "subscript  x_(i)"),
+        t("a⁄b", "frac(${sel:a}, ${b})", "fraction  frac(a, b)"),
+        t("√x", "sqrt(${sel:x})", "square root  sqrt(x)"),
+        t("ⁿ√x", "root(${n}, ${sel:x})", "n-th root  root(n, x)"),
+        t("∑ⁿ", "sum_(${i=1})^n ", "summation  sum_(i=1)^n"),
+        t("∫ᵇₐ", "integral_${a}^b ", "definite integral  integral_a^b"),
+        t("lim", "lim_(${x -> 0}) ", "limit  lim_(x -> 0)"),
+        t("|x|", "abs(${sel:x})", "absolute value  abs(x)"),
+        t("‖x‖", "norm(${sel:x})", "norm  norm(x)"),
+        t("⌊x⌋", "floor(${sel:x})", "floor  floor(x)"),
+        t("⌈x⌉", "ceil(${sel:x})", "ceiling  ceil(x)"),
+        t("x̂", "hat(${sel:x})", "hat  hat(x)"),
+        t("x̄", "overline(${sel:x})", "bar  overline(x)"),
         t("x→", "arrow(${sel:x})", "vector  arrow(x)"),
-        t("ẋ", "dot(${sel:x})", "punto (derivada)  dot(x)"),
+        t("ẋ", "dot(${sel:x})", "dot (derivative)  dot(x)"),
         t(
             "(ⁿₖ)",
             "binom(${n}, k)",
-            "coeficiente binomial  binom(n, k)",
+            "binomial coefficient  binom(n, k)",
         ),
-        t("(…)", "lr(( ${sel:x} ))", "paréntesis ajustables  lr(( ))"),
-        t("[⋱]", "mat(${a}, b; c, d)", "matriz  mat(a, b; c, d)"),
-        t("(⋮)", "vec(${x}, y, z)", "vector columna  vec(x, y, z)"),
+        t("(…)", "lr(( ${sel:x} ))", "scalable parentheses  lr(( ))"),
+        t("[⋱]", "mat(${a}, b; c, d)", "matrix  mat(a, b; c, d)"),
+        t("(⋮)", "vec(${x}, y, z)", "column vector  vec(x, y, z)"),
         t(
             "{⋮",
-            "cases(${x} &\"si\" x > 0, 0 &\"si no\")",
-            "casos  cases(..)",
+            "cases(${x} &\"if\" x > 0, 0 &\"otherwise\")",
+            "cases  cases(..)",
         ),
-        t("“t”", "\"${sel:texto}\"", "texto dentro de la ecuación"),
+        t("“t”", "\"${sel:text}\"", "text inside the equation"),
     ],
 };
 
 pub const CATEGORIES: &[Category] = &[
     Category {
-        name: "Griegas",
+        name: "Greek",
         items: &[
             s("alpha", "α"),
             s("beta", "β"),
@@ -120,7 +120,7 @@ pub const CATEGORIES: &[Category] = &[
         ],
     },
     Category {
-        name: "Operadores",
+        name: "Operators",
         items: &[
             s("plus.minus", "±"),
             s("minus.plus", "∓"),
@@ -148,7 +148,7 @@ pub const CATEGORIES: &[Category] = &[
         ],
     },
     Category {
-        name: "Relaciones",
+        name: "Relations",
         items: &[
             s("eq.not", "≠"),
             s("lt.eq", "≤"),
@@ -170,7 +170,7 @@ pub const CATEGORIES: &[Category] = &[
         ],
     },
     Category {
-        name: "Conjuntos y lógica",
+        name: "Sets and logic",
         items: &[
             s("in", "∈"),
             s("in.not", "∉"),
@@ -199,7 +199,7 @@ pub const CATEGORIES: &[Category] = &[
         ],
     },
     Category {
-        name: "Flechas",
+        name: "Arrows",
         items: &[
             s("arrow.r", "→"),
             s("arrow.l", "←"),
@@ -221,7 +221,7 @@ pub const CATEGORIES: &[Category] = &[
         ],
     },
     Category {
-        name: "Otros",
+        name: "Other",
         items: &[
             s("dots.h", "…"),
             s("dots.c", "⋯"),
@@ -266,7 +266,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                 egui::TextEdit::singleline(&mut st.symbol_query)
                     .id_salt("symbol-query")
                     .hint_text(format!(
-                        "{}  Buscar símbolo (alpha, flecha…)",
+                        "{}  Search symbol (alpha, arrow…)",
                         egui_phosphor::regular::MAGNIFYING_GLASS
                     ))
                     .desired_width(f32::INFINITY),
@@ -290,14 +290,14 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                             .filter(|s| s.name.to_lowercase().contains(&q) || s.label == q)
                             .collect();
                         if hits.is_empty() {
-                            ui.label(RichText::new("Sin resultados.").color(pal.text_dim));
+                            ui.label(RichText::new("No results.").color(pal.text_dim));
                         }
                         grid(ui, &pal, hits.into_iter(), &mut pick);
                     } else {
                         let recent: Vec<&Sym> =
                             st.recent_symbols.iter().filter_map(|r| find(r)).collect();
                         if !recent.is_empty() {
-                            widgets::section_label(ui, &pal, "Recientes");
+                            widgets::section_label(ui, &pal, "Recent");
                             grid(ui, &pal, recent.into_iter(), &mut pick);
                             ui.add_space(6.0);
                         }
@@ -309,9 +309,9 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     }
                     ui.add_space(8.0);
                     let hint = if in_math {
-                        "El cursor está en una ecuación: se inserta el nombre."
+                        "The cursor is in an equation: the name is inserted."
                     } else {
-                        "Fuera de una ecuación se inserta como $…$."
+                        "Outside an equation it is inserted as $…$."
                     };
                     ui.label(RichText::new(hint).small().color(pal.text_faint));
                 });

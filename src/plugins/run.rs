@@ -164,7 +164,7 @@ const DEFAULT_TIMEOUT: u64 = 60;
 
 impl Job {
     fn program(&self) -> Result<PathBuf, String> {
-        let name = self.tool.run.first().filter(|n| !n.is_empty()).ok_or("falta `run`")?;
+        let name = self.tool.run.first().filter(|n| !n.is_empty()).ok_or("missing `run`")?;
         match name.strip_prefix("./") {
             Some(rel) => super::inside(&self.plugin_dir, rel),
             None => Ok(PathBuf::from(name)),
@@ -221,8 +221,8 @@ impl Job {
         }
         let shown = program.display().to_string();
         let mut child = cmd.spawn().map_err(|e| match e.kind() {
-            std::io::ErrorKind::NotFound => format!("no se encontró el programa «{shown}»: ¿está instalado?"),
-            _ => format!("no se pudo ejecutar «{shown}»: {e}"),
+            std::io::ErrorKind::NotFound => format!("program “{shown}” not found: is it installed?"),
+            _ => format!("could not run “{shown}”: {e}"),
         })?;
 
         // Las tres tuberías a la vez: si no, un programa que escribe mucho
@@ -249,7 +249,7 @@ impl Job {
                 None if start.elapsed() > limit => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(format!("«{shown}» no terminó en {} s", limit.as_secs()));
+                    return Err(format!("“{shown}” did not finish within {} s", limit.as_secs()));
                 }
                 None => std::thread::sleep(Duration::from_millis(15)),
             }
@@ -260,7 +260,7 @@ impl Job {
         if !status.success() {
             let msg = stderr.trim();
             return Err(if msg.is_empty() {
-                format!("«{shown}» falló ({status})")
+                format!("“{shown}” failed ({status})")
             } else {
                 msg.to_string()
             });
@@ -272,7 +272,7 @@ impl Job {
             }),
             Protocol::Json => {
                 let r: Response = serde_json::from_str(&stdout)
-                    .map_err(|e| format!("respuesta JSON no válida de «{shown}»: {e}"))?;
+                    .map_err(|e| format!("invalid JSON response from “{shown}”: {e}"))?;
                 match r.error {
                     Some(e) => Err(e),
                     None => Ok(Done {
@@ -320,10 +320,10 @@ mod tests {
         let j = job(&["sh", "-c", "echo mal >&2; exit 3"], Protocol::Text, "");
         assert_eq!(j.run().unwrap_err(), "mal");
         let e = job(&["grammata-no-existe"], Protocol::Text, "").run().unwrap_err();
-        assert!(e.contains("no se encontró"), "{e}");
+        assert!(e.contains("not found"), "{e}");
         let mut j = job(&["sleep", "5"], Protocol::Text, "");
         j.tool.timeout = Some(0);
-        assert!(j.run().unwrap_err().contains("no terminó"));
+        assert!(j.run().unwrap_err().contains("did not finish"));
         // Un programa `./` no puede salir de la carpeta del plugin.
         assert!(job(&["./../x"], Protocol::Text, "").run().is_err());
     }

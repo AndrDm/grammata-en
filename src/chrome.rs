@@ -30,7 +30,7 @@ fn export_items(ui: &mut egui::Ui, a: &mut Vec<Action>, plugins: &[PluginExport]
     if menu_item(ui, icon::FILE_PDF, "PDF…", "Ctrl+E") {
         a.push(Action::Export("pdf".into()))
     }
-    if menu_item(ui, icon::FILE_PDF, "PDF/A-2b (archivo)…", "") {
+    if menu_item(ui, icon::FILE_PDF, "PDF/A-2b (archival)…", "") {
         a.push(Action::Export("pdfa".into()))
     }
     if menu_item(ui, icon::FILE_PNG, "PNG…", "") {
@@ -69,63 +69,63 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
         ui.label(RichText::new("typst").strong().size(15.0).color(pal.accent));
         ui.add_space(8.0);
 
-        ui.menu_button("Archivo", |ui| {
+        ui.menu_button("File", |ui| {
             ui.set_min_width(240.0);
-            if menu_item(ui, icon::FILE_PLUS, "Nuevo", "Ctrl+N") {
+            if menu_item(ui, icon::FILE_PLUS, "New", "Ctrl+N") {
                 a.push(Action::NewDoc)
             }
-            if menu_item(ui, icon::FOLDER_PLUS, "Nuevo proyecto…", "Ctrl+Mayús+N") {
+            if menu_item(ui, icon::FOLDER_PLUS, "New project…", "Ctrl+Shift+N") {
                 a.push(Action::NewProject)
             }
-            if menu_item(ui, icon::ARTICLE, "Nuevo desde plantilla…", "Ctrl+Mayús+T") {
+            if menu_item(ui, icon::ARTICLE, "New from template…", "Ctrl+Shift+T") {
                 a.push(Action::ShowPanel(Panel::Templates))
             }
-            if menu_item(ui, icon::FOLDER_OPEN, "Abrir…", "Ctrl+O") {
+            if menu_item(ui, icon::FOLDER_OPEN, "Open…", "Ctrl+O") {
                 a.push(Action::Open)
             }
-            if menu_item(ui, icon::FOLDER, "Abrir carpeta…", "") {
+            if menu_item(ui, icon::FOLDER, "Open folder…", "") {
                 a.push(Action::PickFolder)
             }
-            if menu_item(ui, icon::DOWNLOAD_SIMPLE, "Importar…", "") {
+            if menu_item(ui, icon::DOWNLOAD_SIMPLE, "Import…", "") {
                 a.push(Action::Import)
             }
             ui.separator();
-            if menu_item(ui, icon::FLOPPY_DISK, "Guardar", "Ctrl+S") {
+            if menu_item(ui, icon::FLOPPY_DISK, "Save", "Ctrl+S") {
                 a.push(Action::Save)
             }
-            if menu_item(ui, icon::FLOPPY_DISK_BACK, "Guardar como…", "Ctrl+Mayús+S") {
+            if menu_item(ui, icon::FLOPPY_DISK_BACK, "Save as…", "Ctrl+Shift+S") {
                 a.push(Action::SaveAs)
             }
             ui.separator();
             export_items(ui, a, &exports);
             ui.separator();
-            if menu_item(ui, icon::X, "Cerrar pestaña", "Ctrl+W") {
+            if menu_item(ui, icon::X, "Close tab", "Ctrl+W") {
                 a.push(Action::CloseCurrent)
             }
         });
-        ui.menu_button("Editar", |ui| {
+        ui.menu_button("Edit", |ui| {
             ui.set_min_width(240.0);
-            if menu_item(ui, icon::MAGNIFYING_GLASS, "Buscar", "Ctrl+F") {
+            if menu_item(ui, icon::MAGNIFYING_GLASS, "Find", "Ctrl+F") {
                 a.push(Action::Find)
             }
-            if menu_item(ui, icon::ARROW_BEND_DOWN_RIGHT, "Ir a línea…", "Ctrl+G") {
+            if menu_item(ui, icon::ARROW_BEND_DOWN_RIGHT, "Go to line…", "Ctrl+G") {
                 a.push(Action::GotoLinePrompt)
             }
             ui.separator();
-            if menu_check(ui, st.prefs.wrap, "Ajuste de línea", "Alt+Z") {
+            if menu_check(ui, st.prefs.wrap, "Word wrap", "Alt+Z") {
                 a.push(Action::ToggleWrap)
             }
-            if menu_item(ui, icon::TEXT_AA, "Aumentar fuente", "Ctrl+=") {
+            if menu_item(ui, icon::TEXT_AA, "Increase font size", "Ctrl+=") {
                 a.push(Action::FontDelta(1.0))
             }
-            if menu_item(ui, icon::TEXT_AA, "Reducir fuente", "Ctrl+-") {
+            if menu_item(ui, icon::TEXT_AA, "Decrease font size", "Ctrl+-") {
                 a.push(Action::FontDelta(-1.0))
             }
-            if menu_item(ui, icon::TEXT_AA, "Fuente por defecto", "Ctrl+0") {
+            if menu_item(ui, icon::TEXT_AA, "Default font size", "Ctrl+0") {
                 a.push(Action::FontReset)
             }
         });
-        ui.menu_button("Ver", |ui| {
+        ui.menu_button("View", |ui| {
             ui.set_min_width(260.0);
             for p in Panel::ALL {
                 if menu_check(ui, layout::has_panel(dock, p), p.title(), p.shortcut()) {
@@ -133,7 +133,7 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
                 }
             }
             ui.separator();
-            ui.menu_button(format!("{}  Diseño", icon::LAYOUT), |ui| {
+            ui.menu_button(format!("{}  Layout", icon::LAYOUT), |ui| {
                 ui.set_min_width(280.0);
                 for preset in Preset::ALL {
                     if menu_item(ui, preset.icon(), preset.label(), "") {
@@ -142,50 +142,50 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
                 }
             });
             ui.separator();
-            if menu_check(ui, st.prefs.format_bar, "Barra de formato", "") {
+            if menu_check(ui, st.prefs.format_bar, "Format bar", "") {
                 a.push(Action::ToggleFormatBar)
             }
-            if menu_check(ui, st.prefs.auto_compile, "Compilar al escribir", "") {
+            if menu_check(ui, st.prefs.auto_compile, "Compile while typing", "") {
                 a.push(Action::ToggleAuto)
             }
-            if menu_check(ui, st.prefs.auto_save, "Autoguardar", "") {
+            if menu_check(ui, st.prefs.auto_save, "Autosave", "") {
                 a.push(Action::ToggleAutoSave)
             }
             let pinned = st.pinned.is_some();
             if (pinned || st.docs.cur().path.is_some())
-                && menu_check(ui, pinned, "Fijar vista previa", "")
+                && menu_check(ui, pinned, "Pin preview", "")
             {
                 a.push(Action::TogglePin)
             }
-            if menu_check(ui, pal.dark, "Tema oscuro", "") {
+            if menu_check(ui, pal.dark, "Dark theme", "") {
                 a.push(Action::ToggleTheme)
             }
         });
-        ui.menu_button("Ayuda", |ui| {
+        ui.menu_button("Help", |ui| {
             ui.set_min_width(200.0);
-            if menu_item(ui, icon::INFO, "Acerca de", "") {
+            if menu_item(ui, icon::INFO, "About", "") {
                 a.push(Action::About)
             }
         });
 
         widgets::vsep(ui, &pal);
 
-        if widgets::icon_button(ui, icon::FILE_PLUS, "Nuevo  (Ctrl+N)").clicked() {
+        if widgets::icon_button(ui, icon::FILE_PLUS, "New  (Ctrl+N)").clicked() {
             a.push(Action::NewDoc)
         }
-        if widgets::icon_button(ui, icon::FOLDER_OPEN, "Abrir  (Ctrl+O)").clicked() {
+        if widgets::icon_button(ui, icon::FOLDER_OPEN, "Open  (Ctrl+O)").clicked() {
             a.push(Action::Open)
         }
         let modified = st.docs.cur().modified();
         ui.add_enabled_ui(modified || st.docs.cur().path.is_none(), |ui| {
-            if widgets::icon_button(ui, icon::FLOPPY_DISK, "Guardar  (Ctrl+S)").clicked() {
+            if widgets::icon_button(ui, icon::FLOPPY_DISK, "Save  (Ctrl+S)").clicked() {
                 a.push(Action::Save)
             }
         });
 
         widgets::vsep(ui, &pal);
 
-        if widgets::accent_button(ui, &pal, &format!("{}  Compilar", icon::PLAY))
+        if widgets::accent_button(ui, &pal, &format!("{}  Compile", icon::PLAY))
             .on_hover_text("F5")
             .clicked()
         {
@@ -195,25 +195,25 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
             ui,
             st.prefs.auto_compile,
             icon::LIGHTNING,
-            "Compilar al escribir",
+            "Compile while typing",
         )
         .clicked()
         {
             a.push(Action::ToggleAuto);
         }
-        ui.menu_button(RichText::new(format!("{}  Exportar", icon::EXPORT)), |ui| {
+        ui.menu_button(RichText::new(format!("{}  Export", icon::EXPORT)), |ui| {
             ui.set_min_width(220.0);
             export_items(ui, a, &exports);
         });
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let theme_icon = if pal.dark { icon::SUN } else { icon::MOON };
-            if widgets::icon_button(ui, theme_icon, "Cambiar tema").clicked() {
+            if widgets::icon_button(ui, theme_icon, "Toggle theme").clicked() {
                 a.push(Action::ToggleTheme)
             }
             ui.menu_button(RichText::new(icon::LAYOUT).size(16.0), |ui| {
                 ui.set_min_width(280.0);
-                widgets::section_label(ui, &pal, "Diseño");
+                widgets::section_label(ui, &pal, "Layout");
                 for preset in Preset::ALL {
                     if menu_item(ui, preset.icon(), preset.label(), "") {
                         a.push(Action::ApplyPreset(preset))
@@ -221,7 +221,7 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
                 }
             })
             .response
-            .on_hover_text("Diseño de paneles");
+            .on_hover_text("Panel layout");
             widgets::vsep(ui, &pal);
             for p in [
                 Panel::Problems,
@@ -240,7 +240,7 @@ pub fn top_bar(st: &mut State, dock: &DockState<Tab>, ui: &mut egui::Ui) {
                 }
             }
             widgets::vsep(ui, &pal);
-            if widgets::icon_toggle(ui, st.prefs.format_bar, icon::TEXT_AA, "Barra de formato")
+            if widgets::icon_toggle(ui, st.prefs.format_bar, icon::TEXT_AA, "Format bar")
                 .clicked()
             {
                 a.push(Action::ToggleFormatBar);
@@ -270,13 +270,13 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
         // Estado de compilación.
         if compiling {
             ui.add(egui::Spinner::new().size(12.0).color(pal.accent));
-            ui.label(RichText::new("Compilando…").small().color(pal.text_dim));
+            ui.label(RichText::new("Compiling…").small().color(pal.text_dim));
         } else if let Some(b) = built {
             let (ic, color, text) = if errors > 0 {
-                (icon::X_CIRCLE, pal.err, "Error de compilación".to_string())
+                (icon::X_CIRCLE, pal.err, "Compilation error".to_string())
             } else {
                 let pages = st.preview.page_count();
-                let p = if pages == 1 { "página" } else { "páginas" };
+                let p = if pages == 1 { "page" } else { "pages" };
                 (
                     icon::CHECK_CIRCLE,
                     pal.ok,
@@ -286,7 +286,7 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
             ui.label(RichText::new(format!("{ic} {text}")).small().color(color));
         } else {
             ui.label(
-                RichText::new(format!("{} Sin compilar", icon::CIRCLE_DASHED))
+                RichText::new(format!("{} Not compiled", icon::CIRCLE_DASHED))
                     .small()
                     .color(pal.text_faint),
             );
@@ -307,7 +307,7 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
         });
         if ui
             .add(Button::new(counts).frame_when_inactive(false))
-            .on_hover_text("Problemas")
+            .on_hover_text("Problems")
             .clicked()
         {
             st.actions.push(Action::TogglePanel(Panel::Problems));
@@ -329,13 +329,13 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
                 widgets::vsep(ui, &pal);
             }
             let wrap_txt = if st.prefs.wrap {
-                "Ajuste: sí"
+                "Wrap: on"
             } else {
-                "Ajuste: no"
+                "Wrap: off"
             };
             if ui
                 .add(Button::new(RichText::new(wrap_txt).small()).frame_when_inactive(false))
-                .on_hover_text("Ajuste de línea (Alt+Z)")
+                .on_hover_text("Word wrap (Alt+Z)")
                 .clicked()
             {
                 st.actions.push(Action::ToggleWrap);
@@ -343,13 +343,13 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
             ui.menu_button(
                 RichText::new(format!("{} {:.0}", icon::TEXT_AA, st.prefs.font_size)).small(),
                 |ui| {
-                    if menu_item(ui, icon::PLUS, "Aumentar", "Ctrl+=") {
+                    if menu_item(ui, icon::PLUS, "Increase", "Ctrl+=") {
                         st.actions.push(Action::FontDelta(1.0))
                     }
-                    if menu_item(ui, icon::MINUS, "Reducir", "Ctrl+-") {
+                    if menu_item(ui, icon::MINUS, "Decrease", "Ctrl+-") {
                         st.actions.push(Action::FontDelta(-1.0))
                     }
-                    if menu_item(ui, icon::ARROW_COUNTER_CLOCKWISE, "Restablecer", "Ctrl+0") {
+                    if menu_item(ui, icon::ARROW_COUNTER_CLOCKWISE, "Reset", "Ctrl+0") {
                         st.actions.push(Action::FontReset)
                     }
                 },
@@ -357,7 +357,7 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
             widgets::vsep(ui, &pal);
             let (lines, words) = st.stats.get(doc);
             ui.label(
-                RichText::new(format!("{lines} líneas · {words} palabras"))
+                RichText::new(format!("{lines} lines · {words} words"))
                     .small()
                     .color(pal.text_faint),
             );
@@ -367,13 +367,13 @@ pub fn status_bar(st: &mut State, ui: &mut egui::Ui) {
                     Button::new(RichText::new(format!("Ln {l}, Col {col}")).small())
                         .frame_when_inactive(false),
                 );
-                if r.on_hover_text("Ir a línea (Ctrl+G)").clicked() {
+                if r.on_hover_text("Go to line (Ctrl+G)").clicked() {
                     st.actions.push(Action::GotoLinePrompt);
                 }
             }
             if doc.modified() {
                 ui.label(
-                    RichText::new(format!("{} sin guardar", icon::DOT_OUTLINE))
+                    RichText::new(format!("{} unsaved", icon::DOT_OUTLINE))
                         .small()
                         .color(pal.warn),
                 );
@@ -402,19 +402,19 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     &pal,
                     icon::WARNING,
                     pal.warn,
-                    &format!("¿Guardar los cambios de «{name}»?"),
-                    Some("Si no los guardas, se perderán."),
+                    &format!("Save changes to “{name}”?"),
+                    Some("If you don't save them, they will be lost."),
                 );
                 widgets::modal_footer(ui, |ui| {
-                    if widgets::primary_button(ui, &pal, "Guardar", true).clicked() {
+                    if widgets::primary_button(ui, &pal, "Save", true).clicked() {
                         st.actions.push(Action::SaveAndClose(id));
                         close = true;
                     }
-                    if widgets::secondary_button(ui, &pal, "No guardar").clicked() {
+                    if widgets::secondary_button(ui, &pal, "Don't save").clicked() {
                         st.actions.push(Action::Discard(id));
                         close = true;
                     }
-                    if widgets::secondary_button(ui, &pal, "Cancelar").clicked()
+                    if widgets::secondary_button(ui, &pal, "Cancel").clicked()
                         || ui.input(|i| i.key_pressed(egui::Key::Escape))
                     {
                         close = true;
@@ -434,15 +434,15 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     &pal,
                     icon::TRASH,
                     pal.err,
-                    &format!("¿Eliminar «{name}»?"),
-                    Some("Se borra del disco y no se puede deshacer."),
+                    &format!("Delete “{name}”?"),
+                    Some("It is deleted from disk and cannot be undone."),
                 );
                 widgets::modal_footer(ui, |ui| {
-                    if widgets::danger_button(ui, &pal, "Eliminar").clicked() {
+                    if widgets::danger_button(ui, &pal, "Delete").clicked() {
                         crate::files::delete_path(st, &path);
                         close = true;
                     }
-                    if widgets::secondary_button(ui, &pal, "Cancelar").clicked()
+                    if widgets::secondary_button(ui, &pal, "Cancel").clicked()
                         || ui.input(|i| i.key_pressed(egui::Key::Escape))
                     {
                         close = true;
@@ -456,19 +456,19 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     ui,
                     &pal,
                     icon::ARROW_BEND_DOWN_RIGHT,
-                    "Ir a línea",
-                    Some("Línea y, opcional, columna: 42 o 42:7."),
+                    "Go to line",
+                    Some("Line and, optionally, column: 42 or 42:7."),
                 );
                 let r = ui.add(
                     egui::TextEdit::singleline(input)
-                        .hint_text("línea[:columna]")
+                        .hint_text("line[:column]")
                         .margin(widgets::FIELD_MARGIN)
                         .desired_width(f32::INFINITY),
                 );
                 r.request_focus();
                 let go = widgets::modal_footer(ui, |ui| {
-                    let go = widgets::primary_button(ui, &pal, "Ir", true).clicked();
-                    if widgets::secondary_button(ui, &pal, "Cancelar").clicked() {
+                    let go = widgets::primary_button(ui, &pal, "Go", true).clicked();
+                    if widgets::secondary_button(ui, &pal, "Cancel").clicked() {
                         close = true;
                     }
                     go
@@ -496,10 +496,10 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
         }
         Modal::Export(d) => {
             let (title, what) = match d.fmt.as_str() {
-                "pdf" => ("Exportar PDF", "un PDF"),
-                "pdfa" => ("Exportar PDF/A-2b", "un PDF/A-2b, para archivo"),
-                "png" => ("Exportar PNG", "una imagen PNG por página"),
-                _ => ("Exportar SVG", "un SVG por página"),
+                "pdf" => ("Export PDF", "a PDF"),
+                "pdfa" => ("Export PDF/A-2b", "a PDF/A-2b, for archiving"),
+                "png" => ("Export PNG", "one PNG image per page"),
+                _ => ("Export SVG", "one SVG per page"),
             };
             let parsed = crate::engine::parse_pages(&d.pages, d.total);
             let png = d.fmt == "png";
@@ -509,12 +509,12 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     &pal,
                     icon::EXPORT,
                     title,
-                    Some(&format!("Se guarda {what}.")),
+                    Some(&format!("Saves {what}.")),
                 );
-                ui.label(RichText::new("Páginas").small().color(pal.text_dim));
+                ui.label(RichText::new("Pages").small().color(pal.text_dim));
                 let r = ui.add(
                     egui::TextEdit::singleline(&mut d.pages)
-                        .hint_text("todas · p. ej. 1-3, 5, 8-")
+                        .hint_text("all · e.g. 1-3, 5, 8-")
                         .margin(widgets::FIELD_MARGIN)
                         .desired_width(f32::INFINITY),
                 );
@@ -525,16 +525,16 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     }
                     Ok(v) => {
                         let msg = match (v.len(), d.total) {
-                            (0, 0) => "Todas las páginas".to_string(),
-                            (0, n) => format!("Todas las páginas ({n})"),
-                            (1, _) => "1 página".to_string(),
-                            (k, _) => format!("{k} páginas"),
+                            (0, 0) => "All pages".to_string(),
+                            (0, n) => format!("All pages ({n})"),
+                            (1, _) => "1 page".to_string(),
+                            (k, _) => format!("{k} pages"),
                         };
                         ui.label(RichText::new(msg).small().color(pal.text_dim));
                         if !v.is_empty() && !png && d.fmt != "svg" {
                             ui.label(
                                 RichText::new(
-                                    "Con rango, el PDF sale sin etiquetas de accesibilidad.",
+                                    "With a page range, the PDF has no accessibility tags.",
                                 )
                                 .small()
                                 .color(pal.text_faint),
@@ -544,7 +544,7 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                 }
                 if png {
                     ui.add_space(4.0);
-                    ui.label(RichText::new("Resolución").small().color(pal.text_dim));
+                    ui.label(RichText::new("Resolution").small().color(pal.text_dim));
                     ui.horizontal(|ui| {
                         for ppi in [144, 300, 600] {
                             if ui
@@ -559,7 +559,7 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                 widgets::modal_footer(ui, |ui| {
                     let go =
                         widgets::primary_button(ui, &pal, "Exportar…", parsed.is_ok()).clicked();
-                    if widgets::secondary_button(ui, &pal, "Cancelar").clicked() {
+                    if widgets::secondary_button(ui, &pal, "Cancel").clicked() {
                         close = true;
                     }
                     go
@@ -588,24 +588,24 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                     &pal,
                     icon::INFO,
                     "Grammata",
-                    Some("Editor de Typst en Rust + egui, con vista previa del PDF real."),
+                    Some("Typst editor in Rust + egui, with a preview of the real PDF."),
                 );
                 let v = st
                     .typst_version
                     .as_deref()
-                    .unwrap_or("typst no encontrado en el PATH");
+                    .unwrap_or("typst not found in PATH");
                 ui.label(
-                    RichText::new(format!("Compilador: {v}"))
+                    RichText::new(format!("Compiler: {v}"))
                         .small()
                         .color(pal.text_dim),
                 );
                 ui.label(
-                    RichText::new("Render PDF: hayro · Iconos: Phosphor")
+                    RichText::new("PDF rendering: hayro · Icons: Phosphor")
                         .small()
                         .color(pal.text_dim),
                 );
                 ui.add_space(10.0);
-                widgets::section_label(ui, &pal, "Atajos");
+                widgets::section_label(ui, &pal, "Shortcuts");
                 egui::Grid::new("shortcuts")
                     .num_columns(2)
                     .spacing([16.0, 3.0])
@@ -617,7 +617,7 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
                         }
                     });
                 widgets::modal_footer(ui, |ui| {
-                    widgets::secondary_button(ui, &pal, "Cerrar").clicked()
+                    widgets::secondary_button(ui, &pal, "Close").clicked()
                 })
             });
             if r.inner || r.should_close() {
@@ -633,24 +633,24 @@ pub fn modals(st: &mut State, ctx: &egui::Context) {
 }
 
 const SHORTCUTS: &[(&str, &str)] = &[
-    ("Ctrl+N / O / S", "nuevo · abrir · guardar"),
-    ("Ctrl+Mayús+N", "nuevo proyecto"),
-    ("Ctrl+W", "cerrar pestaña"),
-    ("Ctrl+Tab / Ctrl+RePág", "cambiar de pestaña"),
-    ("Ctrl+1…9", "ir a la pestaña n"),
-    ("F5", "compilar"),
-    ("Ctrl+E", "exportar PDF"),
-    ("Ctrl+B / I / U", "negrita · cursiva · subrayado"),
-    ("Ctrl+F · F3", "buscar · siguiente"),
-    ("Ctrl+G", "ir a línea"),
-    ("Ctrl+Espacio", "autocompletar"),
-    ("Ctrl+Mayús+O / V / M", "esquema · vista previa · problemas"),
+    ("Ctrl+N / O / S", "new · open · save"),
+    ("Ctrl+Shift+N", "new project"),
+    ("Ctrl+W", "close tab"),
+    ("Ctrl+Tab / Ctrl+PgUp", "switch tab"),
+    ("Ctrl+1…9", "go to tab n"),
+    ("F5", "compile"),
+    ("Ctrl+E", "export PDF"),
+    ("Ctrl+B / I / U", "bold · italic · underline"),
+    ("Ctrl+F · F3", "find · next"),
+    ("Ctrl+G", "go to line"),
+    ("Ctrl+Space", "autocomplete"),
+    ("Ctrl+Shift+O / V / M", "outline · preview · problems"),
     (
-        "Ctrl+Mayús+Y / I / T / F / B",
-        "símbolos · snippets · plantillas · archivos · borrador",
+        "Ctrl+Shift+Y / I / T / F / B",
+        "symbols · snippets · templates · files · scratchpad",
     ),
-    ("Ctrl+= / - / 0", "tamaño de fuente"),
-    ("Ctrl+rueda", "zoom de la vista previa"),
+    ("Ctrl+= / - / 0", "font size"),
+    ("Ctrl+wheel", "preview zoom"),
 ];
 
 /// Marco de la barra superior.

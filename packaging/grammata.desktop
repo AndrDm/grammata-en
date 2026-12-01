@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Grammata
-GenericName=Editor de Typst
-Comment=Editor de Typst con vista previa del PDF real
+GenericName=Typst Editor
+Comment=Typst editor with a preview of the real PDF
 Exec=grammata %F
 Icon=grammata
 Terminal=false
 Categories=Utility;TextEditor;
 MimeType=text/x-typst;
 StartupWMClass=grammata
-Keywords=typst;pdf;documentos;
+Keywords=typst;pdf;documents;

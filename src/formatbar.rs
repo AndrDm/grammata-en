@@ -453,43 +453,43 @@ fn inline_row(st: &mut State, ui: &mut egui::Ui, floating: bool) -> Option<Actio
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         if !floating {
-            if widgets::icon_button(ui, icon::PUSH_PIN_SLASH, "Desfijar (flotante)").clicked() {
+            if widgets::icon_button(ui, icon::PUSH_PIN_SLASH, "Unpin (floating)").clicked() {
                 st.prefs.inline_pinned = false;
                 st.needs_persist = true;
             }
             widgets::vsep(ui, &pal);
         }
-        if widgets::icon_button(ui, icon::TEXT_BOLDER, "Negrita  (Ctrl+B)").clicked() {
+        if widgets::icon_button(ui, icon::TEXT_BOLDER, "Bold  (Ctrl+B)").clicked() {
             act = Some(Action::ToggleMark(Mark::Bold));
         }
-        if widgets::icon_button(ui, icon::TEXT_ITALIC, "Cursiva  (Ctrl+I)").clicked() {
+        if widgets::icon_button(ui, icon::TEXT_ITALIC, "Italic  (Ctrl+I)").clicked() {
             act = Some(Action::ToggleMark(Mark::Italic));
         }
-        if widgets::icon_button(ui, icon::TEXT_UNDERLINE, "Subrayado  (Ctrl+U)").clicked() {
+        if widgets::icon_button(ui, icon::TEXT_UNDERLINE, "Underline  (Ctrl+U)").clicked() {
             act = Some(Action::ToggleMark(Mark::Underline));
         }
-        if widgets::icon_button(ui, icon::TEXT_STRIKETHROUGH, "Tachado").clicked() {
+        if widgets::icon_button(ui, icon::TEXT_STRIKETHROUGH, "Strikethrough").clicked() {
             act = Some(Action::ToggleMark(Mark::Strike));
         }
         widgets::vsep(ui, &pal);
         // Enlace (despliega campo URL).
-        if widgets::icon_button(ui, icon::LINK, "Enlace").clicked() {
+        if widgets::icon_button(ui, icon::LINK, "Link").clicked() {
             st.fmt.link_open = !st.fmt.link_open;
         }
         // Código en línea.
-        if widgets::icon_button(ui, icon::CODE_SIMPLE, "Código").clicked() {
+        if widgets::icon_button(ui, icon::CODE_SIMPLE, "Code").clicked() {
             act = Some(Action::ToggleMark(Mark::Code));
         }
         widgets::vsep(ui, &pal);
-        if widgets::icon_button(ui, "//", "Comentar línea/selección  (Ctrl+/)").clicked() {
+        if widgets::icon_button(ui, "//", "Comment line/selection  (Ctrl+/)").clicked() {
             act = Some(Action::PrefixLines("// ".into()));
         }
-        if widgets::icon_button(ui, icon::FILE_PDF, "Ir al PDF").clicked() {
+        if widgets::icon_button(ui, icon::FILE_PDF, "Go to PDF").clicked() {
             act = Some(Action::SyncToPdf);
         }
         if floating {
             widgets::vsep(ui, &pal);
-            if widgets::icon_button(ui, icon::PUSH_PIN, "Fijar en la barra de formato").clicked() {
+            if widgets::icon_button(ui, icon::PUSH_PIN, "Pin to format bar").clicked() {
                 st.prefs.inline_pinned = true;
                 // Fijar en una fila oculta la haría desaparecer.
                 st.prefs.format_bar = true;
@@ -507,12 +507,12 @@ fn inline_row(st: &mut State, ui: &mut egui::Ui, floating: bool) -> Option<Actio
                     .hint_text("https://…")
                     .desired_width(220.0),
             );
-            let go = ui.small_button("Aplicar").clicked()
+            let go = ui.small_button("Apply").clicked()
                 || (r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
             if go && !st.fmt.url.trim().is_empty() {
                 let u = st.fmt.url.trim().replace('\\', "\\\\").replace('"', "\\\"");
                 act = Some(Action::InsertSnippet(format!(
-                    "#link(\"{u}\")[${{sel:enlace}}]"
+                    "#link(\"{u}\")[${{sel:link}}]"
                 )));
                 st.fmt.link_open = false;
             }
@@ -547,17 +547,17 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
             _ => icon::TEXT_H,
         };
         let cur_label = match level {
-            0 => "Encabezado".to_string(),
-            1..=4 => format!("Encabezado {level}"),
+            0 => "Heading".to_string(),
+            1..=4 => format!("Heading {level}"),
             // Nivel 5+: typst lo acepta, se muestra sin entrada propia.
-            _ => format!("Encabezado {level}"),
+            _ => format!("Heading {level}"),
         };
         widgets::combo(
             ui,
             &pal,
             RichText::new(format!("{cur_icon}  {cur_label}")).small(),
             128.0,
-            "Encabezado",
+            "Heading",
             |ui| {
                 ui.set_min_width(180.0);
                 for (i, mark) in HEADING_MARKS.iter().enumerate() {
@@ -568,7 +568,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
                         3 => icon::TEXT_H_THREE,
                         _ => icon::TEXT_H_FOUR,
                     };
-                    let text = format!("{ic}  Encabezado {n}  ({})", mark.trim_end());
+                    let text = format!("{ic}  Heading {n}  ({})", mark.trim_end());
                     if ui.selectable_label(level == n, text).clicked() {
                         act = Some(Action::PrefixLines(mark.to_string()));
                         ui.close();
@@ -582,7 +582,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
             ui,
             st.fmt.set_mode,
             icon::TEXT_AA,
-            "Tipografía como #set desde el cursor (no solo la selección)",
+            "Typography as #set from the cursor (not just the selection)",
         )
         .clicked()
         {
@@ -598,7 +598,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
         };
         // Tamaño de fuente.
         let size = RichText::new(format!("{} pt", fmt_pt(st.fmt.size_pt))).small();
-        widgets::combo(ui, &pal, size, 64.0, "Tamaño", |ui| {
+        widgets::combo(ui, &pal, size, 64.0, "Size", |ui| {
             ui.set_min_width(120.0);
             for s in SIZES_PT {
                 if ui
@@ -616,7 +616,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
         });
         // Familia (precargada en un hilo al arrancar).
         let family = if st.fmt.font.is_empty() {
-            "Fuente".to_string()
+            "Font".to_string()
         } else {
             ellipsize(&st.fmt.font, 16)
         };
@@ -625,23 +625,23 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
             &pal,
             RichText::new(format!("{}  {family}", icon::TEXT_AA)).small(),
             132.0,
-            "Familia de fuente",
+            "Font family",
             |ui| {
                 ui.set_min_width(240.0);
                 let Some(fonts) = &st.fmt.fonts else {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(RichText::new("Cargando fuentes…").small());
+                        ui.label(RichText::new("Loading fonts…").small());
                     });
                     return;
                 };
                 if fonts.is_empty() {
-                    ui.label(RichText::new("Sin fuentes del sistema").small());
+                    ui.label(RichText::new("No system fonts").small());
                     return;
                 }
                 ui.add(
                     egui::TextEdit::singleline(&mut st.fmt.font_filter)
-                        .hint_text("Filtrar…")
+                        .hint_text("Filter…")
                         .desired_width(f32::INFINITY),
                 );
                 let q = st.fmt.font_filter.to_lowercase();
@@ -672,7 +672,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
             &pal,
             RichText::new("A").strong(),
             44.0,
-            "Color del texto",
+            "Text color",
             |ui| {
                 ui.set_min_width(150.0);
                 egui::Grid::new("fmt-colors")
@@ -706,7 +706,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.color_edit_button_srgba(&mut st.fmt.custom);
-                    if ui.small_button("Aplicar").clicked() {
+                    if ui.small_button("Apply").clicked() {
                         let h = color_to_hex(st.fmt.custom);
                         st.fmt.color_hex = h.clone();
                         st.fmt.custom = hex_to_color(&h).unwrap_or(st.fmt.custom);
@@ -730,7 +730,7 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
         );
         widgets::vsep(ui, &pal);
         // Alineación.
-        widgets::icon_menu(ui, icon::TEXT_ALIGN_LEFT, "Alineación", |ui| {
+        widgets::icon_menu(ui, icon::TEXT_ALIGN_LEFT, "Alignment", |ui| {
             ui.set_min_width(160.0);
             for (ic, name) in [
                 (icon::TEXT_ALIGN_LEFT, "left"),
@@ -753,23 +753,23 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
             }
         });
         // Listas.
-        widgets::icon_menu(ui, icon::LIST_BULLETS, "Listas", |ui| {
+        widgets::icon_menu(ui, icon::LIST_BULLETS, "Lists", |ui| {
             ui.set_min_width(180.0);
-            if ui.button("Viñetas (- )").clicked() {
+            if ui.button("Bullets (- )").clicked() {
                 act = Some(Action::PrefixLines("- ".into()));
                 ui.close();
             }
-            if ui.button("Numerada (+ )").clicked() {
+            if ui.button("Numbered (+ )").clicked() {
                 act = Some(Action::PrefixLines("+ ".into()));
                 ui.close();
             }
-            if ui.button("Término (/ …:)").clicked() {
-                act = Some(Action::InsertSnippet("/ ${sel:término}: definición".into()));
+            if ui.button("Term (/ …:)").clicked() {
+                act = Some(Action::InsertSnippet("/ ${sel:term}: definition".into()));
                 ui.close();
             }
         });
         // Imagen (diálogo; se inserta tras la selección sin borrarla).
-        if widgets::icon_button(ui, icon::IMAGE, "Imagen…").clicked()
+        if widgets::icon_button(ui, icon::IMAGE, "Image…").clicked()
             && let Some(body) = pick_image(st)
         {
             collapse_to_end(st);
@@ -777,44 +777,44 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
         }
         widgets::vsep(ui, &pal);
         // Tabla: N columnas × 2 filas; la selección va a la primera celda.
-        widgets::icon_menu(ui, icon::TABLE, "Tabla", |ui| {
+        widgets::icon_menu(ui, icon::TABLE, "Table", |ui| {
             ui.set_min_width(160.0);
             for n in 2..=5 {
-                if ui.button(format!("{n} columnas")).clicked() {
+                if ui.button(format!("{n} columns")).clicked() {
                     act = Some(Action::InsertSnippet(table_snippet(n)));
                     ui.close();
                 }
             }
         });
         // Ecuación (envuelve la selección).
-        widgets::icon_menu(ui, icon::SIGMA, "Ecuación", |ui| {
+        widgets::icon_menu(ui, icon::SIGMA, "Equation", |ui| {
             ui.set_min_width(180.0);
-            if ui.button("En línea   $x$").clicked() {
+            if ui.button("Inline   $x$").clicked() {
                 act = Some(Action::InsertSnippet("$${sel:x}$".into()));
                 ui.close();
             }
-            if ui.button("En bloque   $ x $").clicked() {
+            if ui.button("Block   $ x $").clicked() {
                 act = Some(Action::InsertSnippet("$ ${sel:x} $".into()));
                 ui.close();
             }
         });
         // Nota al pie y referencias a etiquetas del documento.
-        widgets::icon_menu(ui, icon::AT, "Nota y referencia", |ui| {
+        widgets::icon_menu(ui, icon::AT, "Note and reference", |ui| {
             ui.set_min_width(200.0);
-            if ui.button("Nota al pie").clicked() {
+            if ui.button("Footnote").clicked() {
                 collapse_to_end(st);
-                act = Some(Action::InsertSnippet("#footnote[${nota}]".into()));
+                act = Some(Action::InsertSnippet("#footnote[${note}]".into()));
                 ui.close();
             }
-            if ui.button("Etiqueta  <…>").clicked() {
+            if ui.button("Label  <…>").clicked() {
                 collapse_to_end(st);
-                act = Some(Action::InsertSnippet(" <${etiqueta}>".into()));
+                act = Some(Action::InsertSnippet(" <${label}>".into()));
                 ui.close();
             }
             ui.separator();
             let labels = doc_labels(&st.docs.cur().text);
             if labels.is_empty() {
-                ui.label(RichText::new("Sin etiquetas que referenciar").small());
+                ui.label(RichText::new("No labels to reference").small());
             }
             egui::ScrollArea::vertical()
                 .max_height(220.0)
@@ -829,13 +829,13 @@ fn block_row(st: &mut State, ui: &mut egui::Ui) -> Option<Action> {
                 });
         });
         // Página.
-        widgets::icon_menu(ui, icon::FILE_TEXT, "Página", |ui| {
+        widgets::icon_menu(ui, icon::FILE_TEXT, "Page", |ui| {
             ui.set_min_width(200.0);
             for (label, body) in [
-                ("Salto de página", "#pagebreak()\n"),
-                ("Salto de columna", "#colbreak()\n"),
-                ("Dos columnas", "#columns(2)[${sel}]"),
-                ("Espacio vertical", "#v(${1em})"),
+                ("Page break", "#pagebreak()\n"),
+                ("Column break", "#colbreak()\n"),
+                ("Two columns", "#columns(2)[${sel}]"),
+                ("Vertical space", "#v(${1em})"),
             ] {
                 if ui.button(label).clicked() {
                     act = Some(Action::InsertSnippet(body.into()));
@@ -891,13 +891,13 @@ fn doc_labels(text: &str) -> Vec<String> {
 fn pick_image(st: &mut State) -> Option<String> {
     let root = st.compile_root();
     let p = rfd::FileDialog::new()
-        .add_filter("Imagen", &["png", "jpg", "jpeg", "svg", "webp", "gif"])
+        .add_filter("Image", &["png", "jpg", "jpeg", "svg", "webp", "gif"])
         .set_directory(&root)
         .pick_file()?;
     // Typst solo lee dentro de la raíz efectiva de compilación.
     let Some(path) = image_path(&root, &p) else {
         st.set_status(
-            "La imagen debe estar dentro de la carpeta raíz",
+            "The image must be inside the root folder",
             StatusKind::Err,
         );
         return None;

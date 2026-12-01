@@ -1,7 +1,7 @@
-// Snippets del plugin de ejemplo: cada #let público es uno.
+// Snippets for the example plugin: each public #let is one.
 
-/// Versículo. Cita en bloque con su referencia. Grupo: Citas
-#let versiculo = quote(block: true, attribution: [Juan 1:1])[En el principio era el Verbo.]
+/// Verse. Block quote with its reference. Group: Quotes
+#let versiculo = quote(block: true, attribution: [John 1:1])[In the beginning was the Word.]
 
-/// Nota al margen. Grupo: Citas
-#let nota = [#text(size: 0.85em, style: "italic")[Nota: …]]
+/// Side note. Group: Quotes
+#let nota = [#text(size: 0.85em, style: "italic")[Note: …]]

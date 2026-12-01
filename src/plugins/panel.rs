@@ -16,12 +16,12 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             widgets::section_label(ui, &pal, "Plugins");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Volver a leer la carpeta de plugins")
+                if widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Reload the plugins folder")
                     .clicked()
                 {
                     acts.push(Action::PluginsReload);
                 }
-                widgets::icon_menu(ui, icon::PLUS, "Añadir un plugin de serie", |ui| {
+                widgets::icon_menu(ui, icon::PLUS, "Add a built-in plugin", |ui| {
                     for b in super::BUNDLED {
                         let have = st.plugins.list.iter().any(|p| p.id() == b.id);
                         if ui
@@ -35,7 +35,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     }
                 });
                 let dir = st.plugins.dir.display().to_string();
-                if widgets::icon_button(ui, icon::COPY, &format!("Copiar la ruta de la carpeta\n{dir}"))
+                if widgets::icon_button(ui, icon::COPY, &format!("Copy the folder path\n{dir}"))
                     .clicked()
                 {
                     ui.ctx().copy_text(dir);
@@ -88,7 +88,7 @@ fn body(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette, acts: &mut Vec<
     }
     if prefs.theme.is_some()
         && ui
-            .small_button(format!("{}  Volver al tema de serie", icon::PALETTE))
+            .small_button(format!("{}  Back to the built-in theme", icon::PALETTE))
             .clicked()
     {
         acts.push(Action::SetTheme(None));
@@ -111,12 +111,12 @@ fn body(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette, acts: &mut Vec<
             .show(ui, |ui| {
                 header(ui, pal, p, acts);
                 if p.manifest.needs_key && !p.broken {
-                    ui.label(RichText::new("Clave de licencia").small().color(pal.text_dim));
+                    ui.label(RichText::new("License key").small().color(pal.text_dim));
                     let key = saved.keys.entry(p.id().to_string()).or_default();
                     let r = ui.add(
                         egui::TextEdit::singleline(key)
                             .password(true)
-                            .hint_text("Pega aquí tu clave")
+                            .hint_text("Paste your key here")
                             .desired_width(f32::INFINITY),
                     );
                     key_changed |= r.lost_focus();
@@ -128,7 +128,7 @@ fn body(st: &mut State, ui: &mut egui::Ui, pal: &theme::Palette, acts: &mut Vec<
                 programs(ui, pal, p, acts);
                 if !p.themes.is_empty() {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new("Temas").small().color(pal.text_dim));
+                        ui.label(RichText::new("Themes").small().color(pal.text_dim));
                         for (name, _) in &p.themes {
                             let key = format!("{}/{name}", p.id());
                             let on = prefs.theme.as_deref() == Some(key.as_str());
@@ -185,7 +185,7 @@ fn header(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin, acts: &mut Vec<Ac
     ui.horizontal(|ui| {
         let mut on = p.enabled;
         if ui
-            .add_enabled(!p.broken, egui::Checkbox::new(&mut on, "Activo"))
+            .add_enabled(!p.broken, egui::Checkbox::new(&mut on, "Enabled"))
             .changed()
         {
             acts.push(Action::PluginEnable(p.id().to_string(), on));
@@ -194,7 +194,7 @@ fn header(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin, acts: &mut Vec<Ac
             ui.label(RichText::new(format!("v{}", m.version)).small().color(pal.text_faint));
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::icon_button(ui, icon::PENCIL_SIMPLE, "Abrir plugin.toml").clicked() {
+            if widgets::icon_button(ui, icon::PENCIL_SIMPLE, "Open plugin.toml").clicked() {
                 acts.push(Action::OpenPath(p.dir.join(super::MANIFEST)));
             }
         });
@@ -207,7 +207,7 @@ fn header(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin, acts: &mut Vec<Ac
         about.push(m.authors.join(", "));
     }
     if !m.license.is_empty() {
-        about.push(format!("Licencia: {}", m.license));
+        about.push(format!("License: {}", m.license));
     }
     if !about.is_empty() {
         note(ui, pal, &about.join(" · "));
@@ -241,7 +241,7 @@ fn contents(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin) {
                 )
                 .frame_when_inactive(false),
             )
-            .on_hover_text(format!("Copiar: {import}"))
+            .on_hover_text(format!("Copy: {import}"))
             .clicked()
         {
             ui.ctx().copy_text(import);
@@ -250,13 +250,13 @@ fn contents(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin) {
     let mut parts = Vec::new();
     let snippets: usize = p.snippets.iter().map(|l| l.items.len()).sum();
     if snippets > 0 {
-        parts.push(format!("{snippets} snippets (en su panel)"));
+        parts.push(format!("{snippets} snippets (in their panel)"));
     }
     if !p.font_dirs.is_empty() {
-        parts.push("fuentes".to_string());
+        parts.push("fonts".to_string());
     }
     if !parts.is_empty() {
-        note(ui, pal, &format!("Aporta: {}", parts.join(", ")));
+        note(ui, pal, &format!("Provides: {}", parts.join(", ")));
     }
 }
 
@@ -282,7 +282,7 @@ fn programs(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin, acts: &mut Vec<
             .wrap(),
         );
         ui.label(RichText::new(&lines).small().monospace().color(pal.text_dim));
-        if ui.button("Permitir sus programas").clicked() {
+        if ui.button("Allow its programs").clicked() {
             acts.push(Action::PluginAllow(p.id().to_string(), true));
         }
         return;
@@ -295,22 +295,22 @@ fn programs(ui: &mut egui::Ui, pal: &theme::Palette, p: &Plugin, acts: &mut Vec<
             .join(", ")
     };
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("{}  Ejecuta programas", icon::TERMINAL)).small().color(pal.text_dim))
+        ui.label(RichText::new(format!("{}  Runs programs", icon::TERMINAL)).small().color(pal.text_dim))
             .on_hover_text(lines);
-        if ui.small_button("Retirar permiso").clicked() {
+        if ui.small_button("Revoke permission").clicked() {
             acts.push(Action::PluginAllow(p.id().to_string(), false));
         }
     });
     if !m.imports.is_empty() {
         ui.horizontal_wrapped(|ui| {
-            note(ui, pal, &format!("Importa: {}", names(Kind::Import)));
-            if ui.small_button("Importar…").clicked() {
+            note(ui, pal, &format!("Imports: {}", names(Kind::Import)));
+            if ui.small_button("Import…").clicked() {
                 acts.push(Action::Import);
             }
         });
     }
     if !m.exports.is_empty() {
-        note(ui, pal, &format!("Exporta (menú Exportar): {}", names(Kind::Export)));
+        note(ui, pal, &format!("Exports (Export menu): {}", names(Kind::Export)));
     }
     for t in &m.commands {
         if ui
@@ -355,19 +355,19 @@ fn form(
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                if widgets::accent_button(ui, pal, &format!("{}  Nuevo documento", icon::FILE_PLUS))
+                if widgets::accent_button(ui, pal, &format!("{}  New document", icon::FILE_PLUS))
                     .clicked()
                 {
                     acts.push(Action::NewDocWith(t.render(values, p.package.as_ref())));
                 }
                 if ui
-                    .button("Insertar")
-                    .on_hover_text("Inserta el código en el cursor del documento actual")
+                    .button("Insert")
+                    .on_hover_text("Inserts the code at the cursor in the current document")
                     .clicked()
                 {
                     acts.push(Action::InsertSnippet(t.render(values, p.package.as_ref())));
                 }
-                if widgets::icon_button(ui, icon::ARROW_COUNTER_CLOCKWISE, "Valores por defecto")
+                if widgets::icon_button(ui, icon::ARROW_COUNTER_CLOCKWISE, "Default values")
                     .clicked()
                 {
                     *values = t.initial();
@@ -459,17 +459,17 @@ fn font_combo(
     filter: &mut String,
     font: &mut String,
 ) {
-    let shown = if font.is_empty() { "Elegir…" } else { font.as_str() };
+    let shown = if font.is_empty() { "Choose…" } else { font.as_str() };
     let text = RichText::new(format!("{}  {shown}", icon::TEXT_AA)).small();
-    widgets::combo(ui, pal, text, 200.0, "Familia de fuente", |ui| {
+    widgets::combo(ui, pal, text, 200.0, "Font family", |ui| {
         ui.set_min_width(240.0);
         let Some(fonts) = fonts else {
-            ui.label(RichText::new("Cargando fuentes…").small());
+            ui.label(RichText::new("Loading fonts…").small());
             return;
         };
         ui.add(
             egui::TextEdit::singleline(filter)
-                .hint_text("Filtrar…")
+                .hint_text("Filter…")
                 .desired_width(f32::INFINITY),
         );
         let q = filter.to_lowercase();

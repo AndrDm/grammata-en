@@ -144,7 +144,7 @@ fn worker(shared: SharedPair, tx: Sender<Event>, ctx: egui::Context) {
             Err(e) => {
                 let _ = tx.send(Event::Failed {
                     generation,
-                    error: format!("PDF ilegible: {e:?}"),
+                    error: format!("Unreadable PDF: {e:?}"),
                 });
                 ctx.request_repaint();
                 continue;

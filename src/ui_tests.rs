@@ -441,7 +441,7 @@ fn nuevo_proyecto_vacio_y_articulo() {
         }
         h.run_steps(2);
         shot(h, &format!("nuevo-proyecto-{name}"));
-        h.get_by_label("Crear").click();
+        h.get_by_label("Create").click();
         h.run_steps(5);
         assert!(h.state().st.modal.is_none(), "el diálogo sigue abierto");
     };
@@ -466,10 +466,10 @@ fn nuevo_proyecto_vacio_y_articulo() {
         Some(tmp.join("art").as_path())
     );
     // El formulario es largo: el botón queda bajo el pliegue.
-    h.get_by_label_contains("Crear documento").scroll_to_me();
+    h.get_by_label_contains("Create document").scroll_to_me();
     h.run_steps(3);
     shot(&mut h, "plantillas-panel");
-    h.get_by_label_contains("Crear documento").click();
+    h.get_by_label_contains("Create document").click();
     h.run_steps(5);
     let art = std::fs::canonicalize(tmp.join("art")).unwrap();
     assert!(art.join("template.typ").is_file(), "falta template.typ");
@@ -508,19 +508,19 @@ fn borrador_inserta_snippet() {
     assert_eq!(t, "frac(a, b)", "la estructura no llegó al borrador");
     shot(&mut h, "borrador-estructuras");
     // En modo ecuación el menú solo ofrece grupos de matemáticas.
-    h.get_by_label_contains("Añadir snippet").click();
+    h.get_by_label_contains("Add snippet").click();
     h.run_steps(5);
-    assert!(h.query_by_label_contains("Listas").is_none());
+    assert!(h.query_by_label_contains("Lists").is_none());
     // Ni, dentro de un grupo, lo que no es ecuación («Numerar ecuaciones»
     // es un `#set`).
-    h.get_by_label_contains("Ecuaciones").hover();
+    h.get_by_label_contains("Equations").hover();
     h.run_steps(3);
-    assert!(h.query_by_label_contains("Numerar ecuaciones").is_none());
-    assert!(h.query_by_label_contains("Ecuaciones alineadas").is_some());
+    assert!(h.query_by_label_contains("Number equations").is_none());
+    assert!(h.query_by_label_contains("Aligned equations").is_some());
     // Un snippet con sus propios `$…$` no se duplica en modo ecuación.
-    h.get_by_label_contains("Álgebra y cálculo").click();
+    h.get_by_label_contains("Algebra and calculus").click();
     h.run_steps(5);
-    h.get_by_label_contains("Sumatorio").click();
+    h.get_by_label_contains("Summation").click();
     h.run_steps(5);
     let t = h.state().st.scratch.text.clone();
     assert!(
@@ -546,11 +546,11 @@ fn borrador_snippet_calc() {
         .actions
         .push(Action::ShowPanel(Panel::Scratch));
     h.run_steps(5);
-    h.get_by_label_contains("Añadir snippet").click();
+    h.get_by_label_contains("Add snippet").click();
     h.run_steps(5);
-    h.get_by_label_contains("Calcular con typst").click();
+    h.get_by_label_contains("Compute with typst").click();
     h.run_steps(5);
-    h.get_by_label_contains("Calcular discriminante").click();
+    h.get_by_label_contains("Compute discriminant").click();
     h.run_steps(4);
     std::thread::sleep(std::time::Duration::from_millis(600));
     h.run_steps(6);
@@ -688,7 +688,7 @@ fn borrador_edita_la_ecuacion_del_cursor() {
         .actions
         .push(Action::ShowPanel(Panel::Scratch));
     h.run_steps(5);
-    h.get_by_label_contains("Editar la ecuación del cursor")
+    h.get_by_label_contains("Edit the equation at the cursor")
         .click();
     h.run_steps(3);
     {
@@ -700,14 +700,14 @@ fn borrador_edita_la_ecuacion_del_cursor() {
     shot(&mut h, "borrador-editando");
     h.state_mut().st.scratch.text = "x + 2".into();
     h.run_steps(2);
-    h.get_by_label_contains("Reemplazar en el documento")
+    h.get_by_label_contains("Replace in document")
         .click();
     h.run_steps(3);
     assert_eq!(cur_text(&h), "Sea $x + 2$ fin");
     // Sigue editando la misma: otro reemplazo también funciona.
     h.state_mut().st.scratch.block = true;
     h.run_steps(2);
-    h.get_by_label_contains("Reemplazar en el documento")
+    h.get_by_label_contains("Replace in document")
         .click();
     h.run_steps(3);
     assert_eq!(cur_text(&h), "Sea $ x + 2 $ fin");
@@ -719,7 +719,7 @@ fn borrador_edita_la_ecuacion_del_cursor() {
     }
     h.state_mut().st.scratch.text = "y".into();
     h.run_steps(2);
-    h.get_by_label_contains("Reemplazar en el documento")
+    h.get_by_label_contains("Replace in document")
         .click();
     h.run_steps(3);
     assert_eq!(cur_text(&h), "Hola. Sea $ y $ fin");
@@ -730,7 +730,7 @@ fn borrador_edita_la_ecuacion_del_cursor() {
         d.touch();
     }
     h.run_steps(2);
-    h.get_by_label_contains("Reemplazar en el documento")
+    h.get_by_label_contains("Replace in document")
         .click();
     h.run_steps(3);
     assert_eq!(cur_text(&h), "Nada");
@@ -762,7 +762,7 @@ fn biblioteca_de_snippets_del_proyecto() {
         .actions
         .push(Action::ShowPanel(Panel::Snippets));
     h.run_steps(5);
-    h.get_by_label_contains("Crear snippets.typ del proyecto")
+    h.get_by_label_contains("Create project snippets.typ")
         .click();
     h.run_steps(5);
     let lib = tmp.join("proj").join(crate::snippet_lib::FILE);
@@ -779,10 +779,10 @@ fn biblioteca_de_snippets_del_proyecto() {
         .push(Action::Select { start: 7, end: 7 });
     h.run_steps(5);
     shot(&mut h, "snippets-biblioteca");
-    h.get_by_label_contains("Caja de aviso con título").click();
+    h.get_by_label_contains("Notice box with title").click();
     h.run_steps(3);
     let want =
-        "#import \"snippets.typ\": *\n= Hola\n#aviso(titulo: \"Aviso\", color: orange)[texto]";
+        "#import \"snippets.typ\": *\n= Hola\n#notice(title: \"Notice\", color: orange)[text]";
     assert_eq!(cur_text(&h), want);
     // Otra vez: sin segundo `#import`.
     h.state_mut().st.actions.push(Action::Select {
@@ -790,7 +790,7 @@ fn biblioteca_de_snippets_del_proyecto() {
         end: want.chars().count(),
     });
     h.run_steps(3);
-    h.get_by_label_contains("Ley de Ohm").click();
+    h.get_by_label_contains("Ohm's law").click();
     h.run_steps(3);
     let text = cur_text(&h);
     assert_eq!(text.matches("#import").count(), 1, "{text}");
@@ -931,13 +931,13 @@ fn plugin_formulario_y_tema() {
         .actions
         .push(Action::ShowPanel(Panel::Plugins));
     h.run_steps(5);
-    h.get_by_label_contains("Ejemplo: paquete").click();
+    h.get_by_label_contains("Example: package").click();
     h.run_steps(5);
     assert!(h.state().st.docs.cur().fname().contains("plugin.toml"));
-    h.get_by_label_contains("Tarjeta de cita").click();
+    h.get_by_label_contains("Quote card").click();
     h.run_steps(5);
     shot(&mut h, "plugins-formulario");
-    h.get_by_label_contains("Nuevo documento").click();
+    h.get_by_label_contains("New document").click();
     h.run_steps(5);
     let text = h.state().st.docs.cur().text.clone();
     assert!(
@@ -995,7 +995,7 @@ fn plugin_importa_markdown_y_ejecuta_comando() {
     // Sin permiso, el comando no se ofrece.
     assert!(h.query_by_label_contains("A mayúsculas").is_none());
     shot(&mut h, "plugins-permiso");
-    h.get_by_label_contains("Permitir sus programas").click();
+    h.get_by_label_contains("Allow its programs").click();
     h.run_steps(5);
     h.state_mut()
         .st

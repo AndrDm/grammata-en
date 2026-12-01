@@ -37,10 +37,10 @@ static SHARED_FONTS: RwLock<Option<Arc<FontStore>>> = RwLock::new(None);
 /// primera vez que un documento la usa (cargarlas todas de entrada eran GB
 /// de RAM con colecciones .ttc grandes).
 fn shared_fonts() -> Arc<FontStore> {
-    if let Some(f) = SHARED_FONTS.read().expect("fuentes").as_ref() {
+    if let Some(f) = SHARED_FONTS.read().expect("fonts").as_ref() {
         return f.clone();
     }
-    let mut slot = SHARED_FONTS.write().expect("fuentes");
+    let mut slot = SHARED_FONTS.write().expect("fonts");
     slot.get_or_insert_with(|| {
         let mut store = FontStore::new();
         // Las de los plugins primero: ganan a una del sistema con el
@@ -101,7 +101,7 @@ pub fn set_extras(packages: Vec<PackageDir>, font_dirs: Vec<PathBuf>) {
         font_dirs,
     }));
     if fonts_changed {
-        *SHARED_FONTS.write().expect("fuentes") = None;
+        *SHARED_FONTS.write().expect("fonts") = None;
     }
 }
 
@@ -386,7 +386,7 @@ pub fn render_preview(src: &str, root: &Path, scale: f32) -> Result<egui::ColorI
                 )
             });
             pix.map(|p| pixmap_to_image(&p))
-                .ok_or_else(|| "página vacía".to_string())
+                .ok_or_else(|| "empty page".to_string())
         }
         Err(errors) => {
             let mut d = diagnostics::from_source(&world, world.main_id, &errors);
@@ -394,7 +394,7 @@ pub fn render_preview(src: &str, root: &Path, scale: f32) -> Result<egui::ColorI
             Err(diags
                 .first()
                 .and_then(|d| d.message.lines().next())
-                .unwrap_or("no compila")
+                .unwrap_or("does not compile")
                 .to_string())
         }
     };
@@ -419,10 +419,10 @@ pub struct ImageRender {
 /// webp, svg, pdf) con el propio typst, así se ve igual que en el
 /// documento. El lado mayor queda en `max_px` como mucho.
 pub fn render_image(path: &Path, max_px: f32) -> Result<ImageRender, String> {
-    let root = path.parent().ok_or("ruta sin carpeta")?;
+    let root = path.parent().ok_or("path has no folder")?;
     let name = path
         .file_name()
-        .ok_or("ruta sin nombre")?
+        .ok_or("path has no file name")?
         .to_string_lossy()
         .replace('\\', "\\\\")
         .replace('"', "\\\"");
@@ -434,12 +434,12 @@ pub fn render_image(path: &Path, max_px: f32) -> Result<ImageRender, String> {
         diagnostics::from_source(&world, world.main_id, &errors)
             .first()
             .and_then(|d| d.message.lines().next().map(str::to_string))
-            .unwrap_or_else(|| "no se pudo leer la imagen".into())
+            .unwrap_or_else(|| "could not read the image".into())
     })?;
-    let page = doc.pages().first().ok_or("sin página")?;
+    let page = doc.pages().first().ok_or("no page")?;
     let size = page.frame.size();
     let size_pt = egui::vec2(size.x.to_pt() as f32, size.y.to_pt() as f32);
-    let img = find_image(&page.frame).ok_or("sin imagen")?;
+    let img = find_image(&page.frame).ok_or("no image")?;
     let px = (img.width(), img.height());
     // `Vector(Svg)`, `Raster(Exchange(Png))`… → «svg», «png».
     let format = format!("{:?}", img.format()).to_lowercase();
@@ -647,14 +647,14 @@ pub fn export_pages(
             .into_iter()
             .next()
             .map(|d| d.message)
-            .unwrap_or_else(|| "falló la compilación".to_string())
+            .unwrap_or_else(|| "compilation failed".to_string())
     })?;
     if doc.pages().is_empty() {
-        return Err("el documento no tiene páginas".to_string());
+        return Err("the document has no pages".to_string());
     }
     if let Some(&p) = pages.iter().find(|&&p| p > doc.pages().len()) {
         return Err(format!(
-            "la página {p} no existe: el documento tiene {}",
+            "page {p} does not exist: the document has {}",
             doc.pages().len()
         ));
     }
@@ -679,10 +679,10 @@ pub fn export_pages(
             errors
                 .first()
                 .map(|e| e.message.to_string())
-                .unwrap_or_else(|| "falló la exportación a PDF".to_string())
+                .unwrap_or_else(|| "PDF export failed".to_string())
         })?;
         return std::fs::write(dest_template, bytes)
-            .map_err(|e| format!("no se pudo escribir {}: {e}", dest_template.display()));
+            .map_err(|e| format!("could not write {}: {e}", dest_template.display()));
     }
     // Los archivos conservan el número de página original (`doc-5.png`).
     let multi = if pages.is_empty() {
@@ -706,15 +706,15 @@ pub fn export_pages(
                     },
                 );
                 pix.encode_png()
-                    .map_err(|e| format!("no se pudo codificar PNG: {e}"))?
+                    .map_err(|e| format!("could not encode PNG: {e}"))?
             }
         };
         let dest = expand_dest(dest_template, fmt, multi, i + 1);
         if let Some(dir) = dest.parent() {
-            std::fs::create_dir_all(dir).map_err(|e| format!("no se pudo crear {dir:?}: {e}"))?;
+            std::fs::create_dir_all(dir).map_err(|e| format!("could not create {dir:?}: {e}"))?;
         }
         std::fs::write(&dest, bytes)
-            .map_err(|e| format!("no se pudo escribir {}: {e}", dest.display()))?;
+            .map_err(|e| format!("could not write {}: {e}", dest.display()))?;
     }
     Ok(())
 }
@@ -729,9 +729,9 @@ pub fn parse_pages(spec: &str, total: usize) -> Result<Vec<usize>, String> {
     }
     let num = |t: &str| -> Result<usize, String> {
         match t.trim().parse::<usize>() {
-            Ok(0) => Err("las páginas empiezan en 1".to_string()),
+            Ok(0) => Err("pages start at 1".to_string()),
             Ok(n) => Ok(n),
-            Err(_) => Err(format!("«{}» no es un número de página", t.trim())),
+            Err(_) => Err(format!("“{}” is not a page number", t.trim())),
         }
     };
     let mut out = Vec::new();
@@ -749,7 +749,7 @@ pub fn parse_pages(spec: &str, total: usize) -> Result<Vec<usize>, String> {
                 let a = if a.trim().is_empty() { 1 } else { num(a)? };
                 let b = if b.trim().is_empty() {
                     if total == 0 {
-                        return Err("«8-» necesita saber cuántas páginas hay".to_string());
+                        return Err("“8-” needs to know how many pages there are".to_string());
                     }
                     total
                 } else {
@@ -759,11 +759,11 @@ pub fn parse_pages(spec: &str, total: usize) -> Result<Vec<usize>, String> {
             }
         };
         if a > b {
-            return Err(format!("el rango {a}-{b} está al revés"));
+            return Err(format!("the range {a}-{b} is reversed"));
         }
         if total > 0 && b > total {
             return Err(format!(
-                "la página {b} no existe: el documento tiene {total}"
+                "page {b} does not exist: the document has {total}"
             ));
         }
         out.extend(a..=b);
@@ -906,7 +906,7 @@ mod tests {
         assert!(parse_pages("0", 9).is_err());
         assert!(parse_pages("4-2", 9).is_err());
         assert!(parse_pages("a", 9).is_err());
-        assert!(parse_pages("10", 9).unwrap_err().contains("tiene 9"));
+        assert!(parse_pages("10", 9).unwrap_err().contains("has 9"));
         // Sin total conocido se acepta lo explícito, no el final abierto.
         assert_eq!(parse_pages("2-4", 0), Ok(vec![2, 3, 4]));
         assert!(parse_pages("2-", 0).is_err());
@@ -929,7 +929,7 @@ mod tests {
         assert!(dir.join("r-2.png").exists() && dir.join("r-3.png").exists());
         // Fuera de rango.
         let e = export_pages(src, &dir, "main.typ", &png, "png", Some(36), &[4]).unwrap_err();
-        assert!(e.contains("tiene 3"), "{e}");
+        assert!(e.contains("has 3"), "{e}");
         std::fs::remove_dir_all(&dir).ok();
     }
 

@@ -32,71 +32,71 @@ const fn sn(name: &'static str, body: &'static str) -> Snippet {
 
 pub const BUILTIN: &[Group] = &[
     Group {
-        name: "Documento",
+        name: "Document",
         icon: icon::FILE_TEXT,
         items: &[
             sn(
-                "Configuración básica",
-                "#set page(paper: \"a4\", margin: 2.5cm)\n#set text(size: 11pt, lang: \"es\")\n#set par(justify: true)\n#set heading(numbering: \"1.1\")\n${}",
+                "Basic setup",
+                "#set page(paper: \"a4\", margin: 2.5cm)\n#set text(size: 11pt, lang: \"en\")\n#set par(justify: true)\n#set heading(numbering: \"1.1\")\n${}",
             ),
             sn(
-                "Título y autor",
-                "#align(center)[\n  #text(size: 20pt, weight: \"bold\")[${Título}]\n\n  Autor · #datetime.today().display(\"[day]/[month]/[year]\")\n]\n",
+                "Title and author",
+                "#align(center)[\n  #text(size: 20pt, weight: \"bold\")[${Title}]\n\n  Author · #datetime.today().display(\"[month]/[day]/[year]\")\n]\n",
             ),
-            sn("Índice", "#outline(title: [${Índice}])\n"),
+            sn("Table of contents", "#outline(title: [${Contents}])\n"),
             sn(
-                "Encabezado y pie de página",
-                "#set page(\n  header: align(right)[${Encabezado}],\n  numbering: \"1 / 1\",\n)\n",
+                "Header and footer",
+                "#set page(\n  header: align(right)[${Header}],\n  numbering: \"1 / 1\",\n)\n",
             ),
             sn(
-                "Resumen",
-                "#block(inset: (x: 2em))[\n  *Resumen.* ${sel:Texto del resumen.}\n]\n",
+                "Abstract",
+                "#block(inset: (x: 2em))[\n  *Abstract.* ${sel:Abstract text.}\n]\n",
             ),
         ],
     },
     Group {
-        name: "Texto",
+        name: "Text",
         icon: icon::TEXT_T,
         items: &[
-            sn("Negrita", "*${sel:texto}*"),
-            sn("Cursiva", "_${sel:texto}_"),
-            sn("Código en línea", "`${sel:código}`"),
-            sn("Enlace", "#link(\"${https://typst.app}\")[${sel:enlace}]"),
-            sn("Nota al pie", "#footnote[${sel:nota}]"),
+            sn("Bold", "*${sel:text}*"),
+            sn("Italic", "_${sel:text}_"),
+            sn("Inline code", "`${sel:code}`"),
+            sn("Link", "#link(\"${https://typst.app}\")[${sel:link}]"),
+            sn("Footnote", "#footnote[${sel:note}]"),
             sn(
-                "Cita en bloque",
-                "#quote(block: true, attribution: [${Autor}])[\n  ${sel:Cita.}\n]\n",
+                "Block quote",
+                "#quote(block: true, attribution: [${Author}])[\n  ${sel:Quote.}\n]\n",
             ),
-            sn("Resaltado", "#highlight[${sel:texto}]"),
-            sn("Texto en color", "#text(fill: ${blue})[${sel:texto}]"),
-            sn("Versalitas", "#smallcaps[${sel:texto}]"),
+            sn("Highlight", "#highlight[${sel:text}]"),
+            sn("Colored text", "#text(fill: ${blue})[${sel:text}]"),
+            sn("Small caps", "#smallcaps[${sel:text}]"),
         ],
     },
     Group {
-        name: "Listas",
+        name: "Lists",
         icon: icon::LIST_NUMBERS,
         items: &[
-            sn("Viñetas", "- ${Elemento}\n- Elemento\n- Elemento\n"),
-            sn("Numerada", "+ ${Paso}\n+ Paso\n+ Paso\n"),
-            sn("Términos", "/ ${Término}: definición\n/ Otro: definición\n"),
-            sn("Lista anidada", "- ${Uno}\n  - Uno a\n  - Uno b\n- Dos\n"),
+            sn("Bullets", "- ${Item}\n- Item\n- Item\n"),
+            sn("Numbered", "+ ${Step}\n+ Step\n+ Step\n"),
+            sn("Terms", "/ ${Term}: definition\n/ Other: definition\n"),
+            sn("Nested list", "- ${One}\n  - One a\n  - One b\n- Two\n"),
         ],
     },
     Group {
-        name: "Figuras y tablas",
+        name: "Figures and tables",
         icon: icon::TABLE,
         items: &[
             sn(
-                "Imagen con pie",
-                "#figure(\n  image(\"${imagen.png}\", width: 80%),\n  caption: [Descripción],\n) <fig:nombre>\n",
+                "Image with caption",
+                "#figure(\n  image(\"${image.png}\", width: 80%),\n  caption: [Description],\n) <fig:name>\n",
             ),
             sn(
-                "Tabla",
+                "Table",
                 "#table(\n  columns: 3,\n  table.header[*A*][*B*][*C*],\n  [${1}], [2], [3],\n  [4], [5], [6],\n)\n",
             ),
             sn(
-                "Tabla con pie",
-                "#figure(\n  table(\n    columns: 2,\n    table.header[*Nombre*][*Valor*],\n    [${a}], [1],\n  ),\n  caption: [Descripción],\n) <tab:nombre>\n",
+                "Table with caption",
+                "#figure(\n  table(\n    columns: 2,\n    table.header[*Name*][*Value*],\n    [${a}], [1],\n  ),\n  caption: [Description],\n) <tab:name>\n",
             ),
         ],
     },
@@ -104,50 +104,50 @@ pub const BUILTIN: &[Group] = &[
     // raíz, matriz, casos…) están en Símbolos › Estructuras, que además
     // funcionan dentro de una ecuación.
     Group {
-        name: "Ecuaciones",
+        name: "Equations",
         icon: icon::SIGMA,
         items: &[
-            sn("Ecuación en línea", "$${sel:x}$"),
-            sn("Ecuación en bloque", "$ ${sel:x} $"),
+            sn("Inline equation", "$${sel:x}$"),
+            sn("Block equation", "$ ${sel:x} $"),
             sn(
-                "Ecuaciones alineadas",
+                "Aligned equations",
                 "$ ${f(x)} &= (x + 1)^2 \\\n  &= x^2 + 2x + 1 $",
             ),
-            sn("Ecuación etiquetada", "$ ${x} $ <${eq}>"),
+            sn("Labeled equation", "$ ${x} $ <${eq}>"),
             sn(
-                "Numerar ecuaciones",
+                "Number equations",
                 "#set math.equation(numbering: \"(1)\")\n${}",
             ),
-            sn("Cancelar término", "$ cancel(${x + y}) $"),
-            sn("Llave inferior", "$ underbrace(${x + y}, \"${suma}\") $"),
+            sn("Cancel term", "$ cancel(${x + y}) $"),
+            sn("Underbrace", "$ underbrace(${x + y}, \"${sum}\") $"),
         ],
     },
     Group {
-        name: "Álgebra y cálculo",
+        name: "Algebra and calculus",
         icon: icon::FUNCTION,
         items: &[
             sn(
-                "Sistema de ecuaciones",
+                "System of equations",
                 "$ cases(x + y &= ${7},\n  x - y &= ${1}) $",
             ),
-            sn("Matriz 3×3", "$ mat(${1}, 2, 3;\n  4, 5, 6;\n  7, 8, 9) $"),
-            sn("Límite", "$ lim_(${x} -> ${0}) ${f(x)} $"),
-            sn("Derivada", "$ (dif ${f}) / (dif ${x}) $"),
+            sn("3×3 matrix", "$ mat(${1}, 2, 3;\n  4, 5, 6;\n  7, 8, 9) $"),
+            sn("Limit", "$ lim_(${x} -> ${0}) ${f(x)} $"),
+            sn("Derivative", "$ (dif ${f}) / (dif ${x}) $"),
             sn("Integral", "$ integral_${a}^${b} ${f(x)} dif x $"),
-            sn("Sumatorio", "$ sum_(${i} = 1)^${n} ${a_i} $"),
-            sn("Productorio", "$ product_(${i} = 1)^${n} ${a_i} $"),
+            sn("Summation", "$ sum_(${i} = 1)^${n} ${a_i} $"),
+            sn("Product", "$ product_(${i} = 1)^${n} ${a_i} $"),
         ],
     },
     Group {
-        name: "Fórmulas",
+        name: "Formulas",
         icon: icon::MATH_OPERATIONS,
         items: &[
             sn(
-                "Fórmula cuadrática",
+                "Quadratic formula",
                 "$ x = (-b plus.minus sqrt(b^2 - 4 a c)) / (2 a) $",
             ),
             sn(
-                "Raíces por promedio (Po-Shen Loh)",
+                "Roots by averaging (Po-Shen Loh)",
                 "$ u = -(${B}) / 2 = ${u} $\n$ d = sqrt((${u})^2 - ${C}) = ${d} $\n$ x = ${u} plus.minus ${d} $",
             ),
         ],
@@ -155,86 +155,86 @@ pub const BUILTIN: &[Group] = &[
     // Calculan el resultado con `calc` (no es cálculo infinitesimal: eso
     // va en «Álgebra y cálculo»).
     Group {
-        name: "Calcular con typst",
+        name: "Compute with typst",
         icon: icon::CALCULATOR,
         items: &[
-            sn("Redondear", "#calc.round(${3.14159}, digits: ${2})"),
-            sn("Potencia", "#calc.pow(${2}, ${10})"),
+            sn("Round", "#calc.round(${3.14159}, digits: ${2})"),
+            sn("Power", "#calc.pow(${2}, ${10})"),
             sn(
-                "Calcular discriminante",
+                "Compute discriminant",
                 "#let a = ${2}\n#let b = ${8}\n#let c = ${6}\n#let D = calc.pow(b, 2) - 4 * a * c\n$Delta = #D$",
             ),
             sn(
-                "Calcular raíces (fórmula)",
+                "Compute roots (formula)",
                 "#let a = ${2}\n#let b = ${8}\n#let c = ${6}\n#let D = calc.pow(b, 2) - 4 * a * c\n#let r = calc.sqrt(D)\n$x = (#(-b) plus.minus #r) / #(2 * a)$",
             ),
             sn(
-                "Calcular raíces (promedio)",
+                "Compute roots (averaging)",
                 "#let B = ${4}\n#let C = ${3}\n#let u = -B / 2\n#let d = calc.sqrt(calc.pow(u, 2) - C)\n$u = #u, quad d = #d, quad x = #u plus.minus #d$",
             ),
         ],
     },
     Group {
-        name: "Bloques",
+        name: "Blocks",
         icon: icon::QUOTES,
         items: &[
             sn(
-                "Teorema",
-                "#block(stroke: (left: 2pt + gray), inset: (left: 1em, y: 4pt))[\n  *Teorema.* ${sel:Enunciado.}\n]\n",
+                "Theorem",
+                "#block(stroke: (left: 2pt + gray), inset: (left: 1em, y: 4pt))[\n  *Theorem.* ${sel:Statement.}\n]\n",
             ),
             sn(
-                "Definición",
-                "#block(stroke: (left: 2pt + gray), inset: (left: 1em, y: 4pt))[\n  *Definición.* ${sel:Término.}\n]\n",
+                "Definition",
+                "#block(stroke: (left: 2pt + gray), inset: (left: 1em, y: 4pt))[\n  *Definition.* ${sel:Term.}\n]\n",
             ),
             sn(
-                "Demostración",
-                "_Demostración._ ${sel:Razonamiento.} $square$",
+                "Proof",
+                "_Proof._ ${sel:Reasoning.} $square$",
             ),
         ],
     },
     Group {
-        name: "Código",
+        name: "Code",
         icon: icon::CODE,
         items: &[
-            sn("Bloque de código", "```${rust}\n${sel}\n```\n"),
-            sn("Variable", "#let ${nombre} = 1\n"),
-            sn("Función", "#let ${nombre}(x) = {\n  x\n}\n"),
-            sn("Regla show", "#show heading: it => {\n  ${it}\n}\n"),
-            sn("Bucle", "#for i in range(${3}) [\n  - Elemento #i\n]\n"),
+            sn("Code block", "```${rust}\n${sel}\n```\n"),
+            sn("Variable", "#let ${name} = 1\n"),
+            sn("Function", "#let ${name}(x) = {\n  x\n}\n"),
+            sn("Show rule", "#show heading: it => {\n  ${it}\n}\n"),
+            sn("Loop", "#for i in range(${3}) [\n  - Item #i\n]\n"),
         ],
     },
     Group {
-        name: "Diseño",
+        name: "Layout",
         icon: icon::LAYOUT,
         items: &[
             sn(
-                "Dos columnas",
-                "#columns(2)[\n  ${sel:Columna izquierda.}\n  #colbreak()\n  Columna derecha.\n]\n",
+                "Two columns",
+                "#columns(2)[\n  ${sel:Left column.}\n  #colbreak()\n  Right column.\n]\n",
             ),
             sn(
-                "Rejilla",
+                "Grid",
                 "#grid(\n  columns: (1fr, 1fr),\n  gutter: 1em,\n  [${A}], [B],\n)\n",
             ),
-            sn("Centrado", "#align(center)[${sel:texto}]"),
+            sn("Centered", "#align(center)[${sel:text}]"),
             sn(
-                "Recuadro",
-                "#rect(width: 100%, inset: 1em, radius: 4pt)[\n  ${sel:texto}\n]\n",
+                "Box",
+                "#rect(width: 100%, inset: 1em, radius: 4pt)[\n  ${sel:text}\n]\n",
             ),
-            sn("Salto de página", "#pagebreak()\n${}"),
-            sn("Espacio vertical", "#v(${1em})\n"),
+            sn("Page break", "#pagebreak()\n${}"),
+            sn("Vertical space", "#v(${1em})\n"),
         ],
     },
     Group {
-        name: "Referencias",
+        name: "References",
         icon: icon::BOOKMARK_SIMPLE,
         items: &[
-            sn("Etiqueta", "<${etiqueta}>"),
-            sn("Referencia", "@${etiqueta}"),
+            sn("Label", "<${label}>"),
+            sn("Reference", "@${label}"),
             sn(
-                "Bibliografía",
+                "Bibliography",
                 "#bibliography(\"${refs.bib}\", style: \"apa\")\n",
             ),
-            sn("Cita", "#cite(<${clave}>)"),
+            sn("Citation", "#cite(<${key}>)"),
         ],
     },
 ];
@@ -463,7 +463,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
     }
     widgets::toolbar_frame(&pal).show(ui, |ui| {
         ui.horizontal(|ui| {
-            if widgets::icon_button(ui, icon::PLUS, "Nuevo snippet (con la selección actual)")
+            if widgets::icon_button(ui, icon::PLUS, "New snippet (with the current selection)")
                 .clicked()
             {
                 st.actions.push(Action::NewSnippet);
@@ -471,7 +471,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
             ui.add(
                 egui::TextEdit::singleline(&mut st.snippet_query)
                     .id_salt("snippet-query")
-                    .hint_text(format!("{}  Buscar snippets", icon::MAGNIFYING_GLASS))
+                    .hint_text(format!("{}  Search snippets", icon::MAGNIFYING_GLASS))
                     .desired_width(f32::INFINITY),
             );
         });
@@ -487,12 +487,12 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
             // Propios.
             let mine: Vec<(usize, &UserSnippet)> =
                 st.user_snippets.iter().enumerate().filter(|(_, s)| matches(&s.name, &s.body)).collect();
-            egui::CollapsingHeader::new(RichText::new(format!("{}  Mis snippets", icon::STAR)).color(pal.text))
+            egui::CollapsingHeader::new(RichText::new(format!("{}  My snippets", icon::STAR)).color(pal.text))
                 .default_open(true)
                 .show(ui, |ui| {
                     if st.user_snippets.is_empty() {
                         ui.label(
-                            RichText::new("Selecciona texto en el editor y pulsa + para guardarlo como snippet.")
+                            RichText::new("Select text in the editor and press + to save it as a snippet.")
                                 .small()
                                 .color(pal.text_faint),
                         );
@@ -500,10 +500,10 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     for (i, s) in mine {
                         let size = egui::vec2(ui.available_width(), 24.0);
                         ui.allocate_ui_with_layout(size, egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if widgets::icon_button(ui, icon::TRASH, "Eliminar").clicked() {
+                            if widgets::icon_button(ui, icon::TRASH, "Delete").clicked() {
                                 act = Some(Action::DeleteSnippet(i));
                             }
-                            if widgets::icon_button(ui, icon::PENCIL_SIMPLE, "Editar").clicked() {
+                            if widgets::icon_button(ui, icon::PENCIL_SIMPLE, "Edit").clicked() {
                                 act = Some(Action::EditSnippet(i));
                             }
                             let w = ui.available_width();
@@ -515,7 +515,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                 });
             // Bibliotecas en typst: global y del proyecto.
             let libs = &st.snippet_libs;
-            lib_section(ui, &pal, &libs.global, "Biblioteca", &matches, &st.docs, &mut act);
+            lib_section(ui, &pal, &libs.global, "Library", &matches, &st.docs, &mut act);
             if let Some(p) = &libs.project {
                 let dir = p
                     .path
@@ -523,13 +523,13 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
                     .and_then(|d| d.file_name())
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_default();
-                lib_section(ui, &pal, p, &format!("Proyecto: {dir}"), &matches, &st.docs, &mut act);
+                lib_section(ui, &pal, p, &format!("Project: {dir}"), &matches, &st.docs, &mut act);
             } else if let Some(dir) = st.docs.cur().path.as_deref().and_then(std::path::Path::parent)
                 && q.is_empty()
                 && ui
-                    .small_button(format!("{}  Crear snippets.typ del proyecto", icon::FOLDER_PLUS))
+                    .small_button(format!("{}  Create project snippets.typ", icon::FOLDER_PLUS))
                     .on_hover_text(format!(
-                        "Crea {} con ejemplos; sus funciones se importan en los documentos de esa carpeta",
+                        "Creates {} with examples; its functions are imported into the documents in that folder",
                         dir.join(crate::snippet_lib::FILE).display()
                     ))
                     .clicked()
@@ -563,7 +563,7 @@ pub fn panel(st: &mut State, ui: &mut egui::Ui) {
             ui.add_space(8.0);
             ui.add(
                 egui::Label::new(
-                    RichText::new("Clic para insertar en el cursor. Los que usan la selección la envuelven.")
+                    RichText::new("Click to insert at the cursor. Those that use the selection wrap it.")
                         .small()
                         .color(pal.text_faint),
                 )
@@ -606,12 +606,12 @@ fn lib_section(
         .show(ui, |ui| {
             if !lib.exists() {
                 ui.label(
-                    RichText::new("Snippets escritos en typst: cada #let es uno.")
+                    RichText::new("Snippets written in typst: each #let is one.")
                         .small()
                         .color(pal.text_faint),
                 );
                 if ui
-                    .small_button(format!("{}  Crear con ejemplos", icon::FILE_PLUS))
+                    .small_button(format!("{}  Create with examples", icon::FILE_PLUS))
                     .on_hover_text(lib.path.display().to_string())
                     .clicked()
                 {
@@ -621,7 +621,7 @@ fn lib_section(
             }
             ui.horizontal(|ui| {
                 if ui
-                    .small_button(format!("{}  Abrir {}", icon::PENCIL_SIMPLE, sl::FILE))
+                    .small_button(format!("{}  Open {}", icon::PENCIL_SIMPLE, sl::FILE))
                     .on_hover_text(lib.path.display().to_string())
                     .clicked()
                 {
@@ -629,16 +629,16 @@ fn lib_section(
                 }
                 if lib.errors > 0 {
                     ui.label(
-                        RichText::new(format!("{}  {} errores", icon::WARNING_CIRCLE, lib.errors))
+                        RichText::new(format!("{}  {} errors", icon::WARNING_CIRCLE, lib.errors))
                             .small()
                             .color(pal.err),
                     )
-                    .on_hover_text("Los #let con errores de sintaxis no aparecen");
+                    .on_hover_text("#let definitions with syntax errors are not shown");
                 }
             });
             if lib.items.is_empty() {
                 ui.label(
-                    RichText::new("Sin #let públicos todavía.")
+                    RichText::new("No public #let definitions yet.")
                         .small()
                         .color(pal.text_faint),
                 );
@@ -704,7 +704,7 @@ fn row(
             ui.label(RichText::new(desc).color(pal.text_dim));
         }
         ui.label(
-            RichText::new(expand(body, "⟨selección⟩").0)
+            RichText::new(expand(body, "⟨selection⟩").0)
                 .monospace()
                 .color(pal.text),
         );
@@ -717,26 +717,26 @@ pub fn edit_modal(ctx: &egui::Context, e: &mut Editing) -> Option<bool> {
     let mut done = None;
     widgets::modal(ctx, "edit-snippet", 480.0, |ui| {
         let title = if e.index.is_some() {
-            "Editar snippet"
+            "Edit snippet"
         } else {
-            "Nuevo snippet"
+            "New snippet"
         };
         widgets::modal_header(
             ui,
             &pal,
             icon::BRACKETS_CURLY,
             title,
-            Some("Se inserta desde el panel de snippets o el autocompletado."),
+            Some("Inserted from the snippets panel or autocomplete."),
         );
-        widgets::section_label(ui, &pal, "Nombre");
+        widgets::section_label(ui, &pal, "Name");
         ui.add(
             egui::TextEdit::singleline(&mut e.name)
-                .hint_text("Mi snippet")
+                .hint_text("My snippet")
                 .margin(widgets::FIELD_MARGIN)
                 .desired_width(f32::INFINITY),
         );
         ui.add_space(6.0);
-        widgets::section_label(ui, &pal, "Contenido");
+        widgets::section_label(ui, &pal, "Content");
         egui::ScrollArea::vertical()
             .max_height(260.0)
             .show(ui, |ui| {
@@ -749,17 +749,17 @@ pub fn edit_modal(ctx: &egui::Context, e: &mut Editing) -> Option<bool> {
                 );
             });
         ui.label(
-            RichText::new("${sel} selección · ${sel:x} selección o x · ${x} relleno · ${} cursor")
+            RichText::new("${sel} selection · ${sel:x} selection or x · ${x} placeholder · ${} cursor")
                 .small()
                 .monospace()
                 .color(pal.text_dim),
         );
         widgets::modal_footer(ui, |ui| {
             let ok = !e.name.trim().is_empty() && !e.body.is_empty();
-            if widgets::primary_button(ui, &pal, "Guardar", ok).clicked() {
+            if widgets::primary_button(ui, &pal, "Save", ok).clicked() {
                 done = Some(true);
             }
-            if widgets::secondary_button(ui, &pal, "Cancelar").clicked()
+            if widgets::secondary_button(ui, &pal, "Cancel").clicked()
                 || ui.input(|i| i.key_pressed(egui::Key::Escape))
             {
                 done = Some(false);
@@ -822,10 +822,10 @@ mod tests {
             for s in g.items {
                 let m = mode(s.body);
                 match g.name {
-                    "Álgebra y cálculo" | "Fórmulas" => {
+                    "Algebra and calculus" | "Formulas" => {
                         assert_eq!(m, Mode::Math, "{}", s.name)
                     }
-                    "Texto" | "Listas" | "Figuras y tablas" | "Bloques" | "Diseño" => {
+                    "Text" | "Lists" | "Figures and tables" | "Blocks" | "Layout" => {
                         assert_eq!(m, Mode::Markup, "{}", s.name)
                     }
                     _ => {}

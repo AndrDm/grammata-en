@@ -318,7 +318,7 @@ impl Preview {
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = 8.0;
-                            if crate::widgets::icon_button(ui, icon::X, "Salir  (Esc)").clicked() {
+                            if crate::widgets::icon_button(ui, icon::X, "Exit  (Esc)").clicked() {
                                 let ctx = ui.ctx().clone();
                                 self.set_presentation(&ctx, false);
                             }
@@ -326,7 +326,7 @@ impl Preview {
                                 if crate::widgets::icon_button(
                                     ui,
                                     icon::CARET_UP,
-                                    "Página anterior",
+                                    "Previous page",
                                 )
                                 .clicked()
                                 {
@@ -341,7 +341,7 @@ impl Preview {
                                 if crate::widgets::icon_button(
                                     ui,
                                     icon::CARET_DOWN,
-                                    "Página siguiente",
+                                    "Next page",
                                 )
                                 .clicked()
                                 {
@@ -357,7 +357,7 @@ impl Preview {
                                 .small()
                                 .color(pal.text_dim),
                             )
-                            .on_hover_text("Zoom (Ctrl+rueda)");
+                            .on_hover_text("Zoom (Ctrl+wheel)");
                         });
                     });
             });
@@ -481,7 +481,7 @@ impl Preview {
                             })
                             .response
                             .interact(Sense::click())
-                            .on_hover_text(format!("Ir a la página {}", i + 1));
+                            .on_hover_text(format!("Go to page {}", i + 1));
                         if r.clicked() {
                             go = Some(i);
                         }
@@ -508,7 +508,7 @@ impl Preview {
                 if crate::widgets::icon_button(
                     ui,
                     icon::MAGNIFYING_GLASS_MINUS,
-                    "Alejar  (Ctrl+rueda)",
+                    "Zoom out  (Ctrl+wheel)",
                 )
                 .clicked()
                 {
@@ -516,8 +516,8 @@ impl Preview {
                     prefs.zoom = step_zoom(z, -1);
                 }
                 let label = match prefs.fit {
-                    FitMode::Width => format!("{}  Ancho", icon::ARROWS_OUT_LINE_HORIZONTAL),
-                    FitMode::Page => format!("{}  Página", icon::FRAME_CORNERS),
+                    FitMode::Width => format!("{}  Width", icon::ARROWS_OUT_LINE_HORIZONTAL),
+                    FitMode::Page => format!("{}  Page", icon::FRAME_CORNERS),
                     FitMode::Manual => format!("{}  {:.0} %", icon::MAGNIFYING_GLASS, z * 100.0),
                 };
                 ui.menu_button(egui::RichText::new(label).monospace(), |ui| {
@@ -525,7 +525,7 @@ impl Preview {
                     if ui
                         .add(
                             egui::Button::new(format!(
-                                "{}  Ajustar al ancho",
+                                "{}  Fit width",
                                 icon::ARROWS_OUT_LINE_HORIZONTAL
                             ))
                             .selected(prefs.fit == FitMode::Width),
@@ -537,7 +537,7 @@ impl Preview {
                     }
                     if ui
                         .add(
-                            egui::Button::new(format!("{}  Página completa", icon::FRAME_CORNERS))
+                            egui::Button::new(format!("{}  Full page", icon::FRAME_CORNERS))
                                 .selected(prefs.fit == FitMode::Page),
                         )
                         .clicked()
@@ -562,7 +562,7 @@ impl Preview {
                 if crate::widgets::icon_button(
                     ui,
                     icon::MAGNIFYING_GLASS_PLUS,
-                    "Acercar  (Ctrl+rueda)",
+                    "Zoom in  (Ctrl+wheel)",
                 )
                 .clicked()
                 {
@@ -574,7 +574,7 @@ impl Preview {
 
                 let n = self.sizes.len();
                 ui.add_enabled_ui(n > 0, |ui| {
-                    if crate::widgets::icon_button(ui, icon::CARET_UP, "Página anterior  (RePág)")
+                    if crate::widgets::icon_button(ui, icon::CARET_UP, "Previous page  (PgUp)")
                         .clicked()
                     {
                         self.goto_page(self.current_page.saturating_sub(1));
@@ -592,7 +592,7 @@ impl Preview {
                     if crate::widgets::icon_button(
                         ui,
                         icon::CARET_DOWN,
-                        "Página siguiente  (AvPág)",
+                        "Next page  (PgDn)",
                     )
                     .clicked()
                     {
@@ -601,7 +601,7 @@ impl Preview {
                 });
 
                 ui.add_enabled_ui(n > 1, |ui| {
-                    if crate::widgets::icon_toggle(ui, self.show_thumbs, icon::IMAGES, "Miniaturas")
+                    if crate::widgets::icon_toggle(ui, self.show_thumbs, icon::IMAGES, "Thumbnails")
                         .clicked()
                     {
                         self.show_thumbs = !self.show_thumbs;
@@ -619,7 +619,7 @@ impl Preview {
                         ui,
                         self.lens,
                         icon::MAGNIFYING_GLASS,
-                        "Lupa (aumenta la zona del cursor)",
+                        "Magnifier (enlarges the area under the cursor)",
                     )
                     .clicked()
                     {
@@ -635,7 +635,7 @@ impl Preview {
                 });
 
                 ui.add_enabled_ui(n > 0, |ui| {
-                    if crate::widgets::icon_button(ui, icon::PRESENTATION, "Presentación  (F11)")
+                    if crate::widgets::icon_button(ui, icon::PRESENTATION, "Presentation  (F11)")
                         .clicked()
                     {
                         let ctx = ui.ctx().clone();
@@ -644,17 +644,17 @@ impl Preview {
                 });
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if crate::widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Compilar  (F5)")
+                    if crate::widgets::icon_button(ui, icon::ARROWS_CLOCKWISE, "Compile  (F5)")
                         .clicked()
                     {
                         actions.push(Action::Compile);
                     }
                     let tip = match &info.pinned {
-                        Some(n) => format!("Fijado en {n}: clic para seguir al documento actual"),
+                        Some(n) => format!("Pinned to {n}: click to follow the current document"),
                         None if info.can_pin => {
-                            "Fijar la vista previa en este documento".to_string()
+                            "Pin the preview to this document".to_string()
                         }
-                        None => "Guarda el documento para poder fijarlo".to_string(),
+                        None => "Save the document to be able to pin it".to_string(),
                     };
                     ui.add_enabled_ui(info.pinned.is_some() || info.can_pin, |ui| {
                         let ic = if info.pinned.is_some() {
@@ -686,18 +686,18 @@ impl Preview {
                             )
                             .sense(Sense::click()),
                         );
-                        if r.on_hover_text("Errores de compilación — ver Problemas")
+                        if r.on_hover_text("Compilation errors — see Problems")
                             .clicked()
                         {
                             actions.push(Action::ShowPanel(Panel::Problems));
                         }
                     } else if info.stale && !info.auto {
                         ui.label(
-                            egui::RichText::new(format!("{} desactualizado", icon::WARNING))
+                            egui::RichText::new(format!("{} outdated", icon::WARNING))
                                 .small()
                                 .color(pal.warn),
                         )
-                        .on_hover_text("Autocompilar está desactivado: pulsa F5");
+                        .on_hover_text("Auto-compile is off: press F5");
                     }
                 });
             });
@@ -714,23 +714,23 @@ impl Preview {
         ui.vertical_centered(|ui| {
             ui.add_space((ui.available_height() * 0.3).min(160.0));
             let (ic, title, sub) = if info.compiling {
-                (icon::HOURGLASS_MEDIUM, "Compilando…", "")
+                (icon::HOURGLASS_MEDIUM, "Compiling…", "")
             } else if let Some(e) = &self.load_error {
-                (icon::FILE_X, "No se pudo mostrar el PDF", e.as_str())
+                (icon::FILE_X, "Could not display the PDF", e.as_str())
             } else if info.errors > 0 {
                 (
                     icon::WARNING_CIRCLE,
-                    "La compilación falló",
-                    "Revisa el panel Problemas para ver qué falla.",
+                    "Compilation failed",
+                    "Check the Problems panel to see what is wrong.",
                 )
             } else if !info.has_build {
                 (
                     icon::FILE_PDF,
-                    "Sin vista previa todavía",
-                    "Compila el documento para verlo aquí.",
+                    "No preview yet",
+                    "Compile the document to see it here.",
                 )
             } else {
-                (icon::FILE_DASHED, "El documento no tiene páginas", "")
+                (icon::FILE_DASHED, "The document has no pages", "")
             };
             ui.label(egui::RichText::new(ic).size(44.0).color(pal.text_faint));
             ui.add_space(6.0);
@@ -741,14 +741,14 @@ impl Preview {
             ui.add_space(10.0);
             if info.errors > 0 && !info.compiling {
                 if ui
-                    .button(format!("{}  Ver problemas", icon::LIST_MAGNIFYING_GLASS))
+                    .button(format!("{}  Show problems", icon::LIST_MAGNIFYING_GLASS))
                     .clicked()
                 {
                     actions.push(Action::ShowPanel(Panel::Problems));
                 }
             } else if !info.compiling
                 && ui
-                    .button(format!("{}  Compilar  (F5)", icon::PLAY))
+                    .button(format!("{}  Compile  (F5)", icon::PLAY))
                     .clicked()
             {
                 actions.push(Action::Compile);
@@ -1074,10 +1074,10 @@ fn page_badge(painter: &egui::Painter, rect: Rect, n: usize, pal: &Palette) {
 fn error_banner(ui: &mut egui::Ui, pal: &Palette, errors: usize, actions: &mut Vec<Action>) {
     let rect = ui.max_rect();
     let text = format!(
-        "{}  {} {} — mostrando la última versión válida",
+        "{}  {} {} — showing the last valid version",
         icon::WARNING_CIRCLE,
         errors,
-        if errors == 1 { "error" } else { "errores" }
+        if errors == 1 { "error" } else { "errors" }
     );
     egui::Area::new(ui.id().with("err-banner"))
         .fixed_pos(rect.center_top() + vec2(0.0, 12.0))
@@ -1094,7 +1094,7 @@ fn error_banner(ui: &mut egui::Ui, pal: &Palette, errors: usize, actions: &mut V
                 .response
                 .interact(Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text("Ver problemas");
+                .on_hover_text("Show problems");
             if r.clicked() {
                 actions.push(Action::ShowPanel(Panel::Problems));
             }

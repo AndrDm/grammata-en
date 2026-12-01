@@ -313,7 +313,7 @@ fn inside(dir: &Path, rel: &str) -> Result<PathBuf, String> {
     if ok && !rel.is_empty() {
         Ok(dir.join(rel))
     } else {
-        Err(format!("ruta fuera del plugin: {rel:?}"))
+        Err(format!("path outside the plugin: {rel:?}"))
     }
 }
 
@@ -327,7 +327,7 @@ fn package_meta(dir: &Path) -> Result<(String, String), String> {
             .and_then(|p| p.get(k))
             .and_then(|v| v.as_str())
             .map(str::to_string)
-            .ok_or(format!("typst.toml: falta `package.{k}`"))
+            .ok_or(format!("typst.toml: missing `package.{k}`"))
     };
     Ok((get("name")?, get("version")?))
 }
@@ -390,14 +390,14 @@ impl Plugin {
         for rel in &m.fonts {
             match inside(&self.dir, rel) {
                 Ok(d) if d.is_dir() => self.font_dirs.push(d),
-                Ok(d) => self.errors.push(format!("no existe la carpeta de fuentes {}", d.display())),
+                Ok(d) => self.errors.push(format!("font folder {} does not exist", d.display())),
                 Err(e) => self.errors.push(e),
             }
         }
         for rel in &m.snippets {
             match inside(&self.dir, rel) {
                 Ok(f) if f.is_file() => self.snippets.push(Library::new(f)),
-                Ok(f) => self.errors.push(format!("no existe {}", f.display())),
+                Ok(f) => self.errors.push(format!("{} does not exist", f.display())),
                 Err(e) => self.errors.push(e),
             }
         }
@@ -417,23 +417,23 @@ impl Plugin {
             for t in m.tools(kind) {
                 if t.id.is_empty() || t.run.is_empty() {
                     self.errors
-                        .push(format!("herramienta {:?}: faltan `id` o `run`", t.name));
+                        .push(format!("tool {:?}: missing `id` or `run`", t.name));
                 }
                 if kind != Kind::Command && t.extensions.is_empty() {
                     self.errors
-                        .push(format!("herramienta {}: faltan las `extensions`", t.id));
+                        .push(format!("tool {}: missing `extensions`", t.id));
                 }
             }
         }
         for t in &m.templates {
             if t.id.is_empty() || t.body.trim().is_empty() {
                 self.errors
-                    .push(format!("plantilla {:?}: faltan `id` o `body`", t.name));
+                    .push(format!("template {:?}: missing `id` or `body`", t.name));
             }
             for f in &t.fields {
                 if f.kind == FieldKind::Choice && f.options.is_empty() {
                     self.errors
-                        .push(format!("plantilla {}: el campo {} no tiene `options`", t.id, f.key));
+                        .push(format!("template {}: field {} has no `options`", t.id, f.key));
                 }
             }
         }
@@ -557,7 +557,7 @@ impl Plugins {
             p.allowed = self.saved.allowed.get(p.id()) == Some(&p.manifest.programs());
             if self.list.iter().any(|o| o.id() == p.id()) {
                 p.broken = true;
-                p.errors.push(format!("id repetido: {}", p.id()));
+                p.errors.push(format!("duplicate id: {}", p.id()));
             }
             self.list.push(p);
         }
@@ -682,7 +682,7 @@ impl Plugins {
             let bundled = files.iter().find(|(rel, _)| *rel == MANIFEST).map(|(_, t)| *t);
             if std::fs::read_to_string(&manifest).ok().as_deref() != bundled {
                 return Err(std::io::Error::other(format!(
-                    "ya hay otro plugin en {}: bórralo para instalar el de serie",
+                    "there is already another plugin in {}: delete it to install the built-in one",
                     dir.display()
                 )));
             }
@@ -712,14 +712,14 @@ pub struct Bundled {
 pub const BUNDLED: &[Bundled] = &[
     Bundled {
         id: "pandoc",
-        name: "Pandoc: importar y exportar Markdown",
-        about: "Ejecuta el programa pandoc, que tiene que estar instalado",
+        name: "Pandoc: import and export Markdown",
+        about: "Runs the pandoc program, which must be installed",
         files: &[(MANIFEST, include_str!("plugins/pandoc/plugin.toml"))],
     },
     Bundled {
         id: "ejemplo",
-        name: "Ejemplo: paquete con formulario, snippets y tema",
-        about: "Para copiarlo y hacer el tuyo",
+        name: "Example: package with form, snippets and theme",
+        about: "Copy it to make your own",
         files: &[
             (MANIFEST, include_str!("plugins/ejemplo/plugin.toml")),
             ("typst.toml", include_str!("plugins/ejemplo/typst.toml")),

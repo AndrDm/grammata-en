@@ -40,29 +40,29 @@ impl Panel {
 
     pub fn title(self) -> &'static str {
         match self {
-            Panel::Preview => "Vista previa",
-            Panel::Outline => "Esquema",
-            Panel::Problems => "Problemas",
-            Panel::Symbols => "Símbolos",
+            Panel::Preview => "Preview",
+            Panel::Outline => "Outline",
+            Panel::Problems => "Problems",
+            Panel::Symbols => "Symbols",
             Panel::Snippets => "Snippets",
-            Panel::Templates => "Plantillas",
-            Panel::Files => "Archivos",
-            Panel::Scratch => "Borrador",
+            Panel::Templates => "Templates",
+            Panel::Files => "Files",
+            Panel::Scratch => "Scratchpad",
             Panel::Plugins => "Plugins",
         }
     }
 
     pub fn shortcut(self) -> &'static str {
         match self {
-            Panel::Preview => "Ctrl+Mayús+V",
-            Panel::Outline => "Ctrl+Mayús+O",
-            Panel::Problems => "Ctrl+Mayús+M",
-            Panel::Symbols => "Ctrl+Mayús+Y",
-            Panel::Snippets => "Ctrl+Mayús+I",
-            Panel::Templates => "Ctrl+Mayús+T",
-            Panel::Files => "Ctrl+Mayús+F",
-            Panel::Scratch => "Ctrl+Mayús+B",
-            Panel::Plugins => "Ctrl+Mayús+U",
+            Panel::Preview => "Ctrl+Shift+V",
+            Panel::Outline => "Ctrl+Shift+O",
+            Panel::Problems => "Ctrl+Shift+M",
+            Panel::Symbols => "Ctrl+Shift+Y",
+            Panel::Snippets => "Ctrl+Shift+I",
+            Panel::Templates => "Ctrl+Shift+T",
+            Panel::Files => "Ctrl+Shift+F",
+            Panel::Scratch => "Ctrl+Shift+B",
+            Panel::Plugins => "Ctrl+Shift+U",
         }
     }
 
@@ -118,10 +118,10 @@ impl Preset {
 
     pub fn label(self) -> &'static str {
         match self {
-            Preset::Classic => "Clásico (esquema · editor · vista previa)",
-            Preset::SideBySide => "Editor y vista previa",
-            Preset::PreviewFocus => "Vista previa amplia",
-            Preset::Writing => "Solo escritura",
+            Preset::Classic => "Classic (outline · editor · preview)",
+            Preset::SideBySide => "Editor and preview",
+            Preset::PreviewFocus => "Wide preview",
+            Preset::Writing => "Writing only",
         }
     }
 

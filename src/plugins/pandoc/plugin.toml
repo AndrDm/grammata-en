@@ -4,7 +4,7 @@
 id = "pandoc"
 name = "Pandoc"
 version = "0.1.0"
-description = "Importa y exporta Markdown con pandoc (tiene que estar instalado)."
+description = "Imports and exports Markdown with pandoc (must be installed)."
 authors = ["Grammata"]
 license = "MIT"
 homepage = "https://pandoc.org"

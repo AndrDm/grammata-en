@@ -193,7 +193,7 @@ fn ac_items(st: &State, prefix: &str) -> Vec<AcItem> {
                 .map(|s| AcItem {
                     name: s.name.clone(),
                     snippet: s.body.clone(),
-                    detail: "snippet propio".to_string(),
+                    detail: "custom snippet".to_string(),
                     user: true,
                     ide: false,
                     from: None,
@@ -204,7 +204,7 @@ fn ac_items(st: &State, prefix: &str) -> Vec<AcItem> {
         out.extend(st.user_snippets.iter().map(|s| AcItem {
             name: s.name.clone(),
             snippet: s.body.clone(),
-            detail: "snippet propio".to_string(),
+            detail: "custom snippet".to_string(),
             user: true,
             ide: false,
             from: None,
@@ -269,7 +269,7 @@ fn ide_candidates(st: &State, di: usize, cb: usize) -> Option<(usize, Vec<AcItem
                 .map(|s| AcItem {
                     name: s.name.clone(),
                     snippet: s.body.clone(),
-                    detail: "snippet propio".to_string(),
+                    detail: "custom snippet".to_string(),
                     user: true,
                     ide: false,
                     from: Some(r.from),
@@ -281,7 +281,7 @@ fn ide_candidates(st: &State, di: usize, cb: usize) -> Option<(usize, Vec<AcItem
 
 pub fn doc_tab(st: &mut State, ui: &mut egui::Ui, id: DocId) {
     let Some(di) = st.docs.index_of(id) else {
-        ui.label("Documento cerrado.");
+        ui.label("Document closed.");
         return;
     };
     let pal = theme::palette(ui.ctx());
@@ -629,7 +629,7 @@ fn completion_popup(
                             .color(pal.text_dim),
                     );
                     ui.label(
-                        RichText::new("Tab/Enter inserta · Esc cierra")
+                        RichText::new("Tab/Enter inserts · Esc closes")
                             .small()
                             .color(pal.text_faint),
                     );
@@ -656,7 +656,7 @@ pub fn find_bar(st: &mut State, ui: &mut egui::Ui) {
                 let f = &mut st.editor.find;
                 let resp = ui.add(
                     egui::TextEdit::singleline(&mut f.query)
-                        .hint_text("Buscar en el documento")
+                        .hint_text("Find in document")
                         .desired_width(260.0),
                 );
                 if f.want_focus {
@@ -698,19 +698,19 @@ pub fn find_bar(st: &mut State, ui: &mut egui::Ui) {
                         });
                     }
                 }
-                if widgets::icon_toggle(ui, f.match_case, icon::TEXT_AA, "Distinguir mayúsculas")
+                if widgets::icon_toggle(ui, f.match_case, icon::TEXT_AA, "Match case")
                     .clicked()
                 {
                     f.match_case = !f.match_case;
                 }
                 let n = f.matches.len();
                 let label = match (n, f.current) {
-                    (0, _) if !f.query.is_empty() => "sin resultados".to_string(),
+                    (0, _) if !f.query.is_empty() => "no results".to_string(),
                     (0, _) => String::new(),
                     (n, Some(c)) => {
-                        format!("{} de {}{}", c + 1, n, if n >= 10_000 { "+" } else { "" })
+                        format!("{} of {}{}", c + 1, n, if n >= 10_000 { "+" } else { "" })
                     }
-                    (n, None) => format!("{n} resultados"),
+                    (n, None) => format!("{n} results"),
                 };
                 ui.label(
                     RichText::new(label)
@@ -722,18 +722,18 @@ pub fn find_bar(st: &mut State, ui: &mut egui::Ui) {
                         }),
                 );
                 ui.add_enabled_ui(n > 0, |ui| {
-                    if widgets::icon_button(ui, icon::ARROW_UP, "Anterior  (Mayús+Enter)").clicked()
+                    if widgets::icon_button(ui, icon::ARROW_UP, "Previous  (Shift+Enter)").clicked()
                     {
                         step = Some(-1);
                     }
-                    if widgets::icon_button(ui, icon::ARROW_DOWN, "Siguiente  (Enter / F3)")
+                    if widgets::icon_button(ui, icon::ARROW_DOWN, "Next  (Enter / F3)")
                         .clicked()
                     {
                         step = Some(1);
                     }
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if widgets::icon_button(ui, icon::X, "Cerrar  (Esc)").clicked() {
+                    if widgets::icon_button(ui, icon::X, "Close  (Esc)").clicked() {
                         st.editor.find.open = false;
                     }
                 });
